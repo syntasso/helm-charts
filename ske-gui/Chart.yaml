@@ -3,4 +3,4 @@ name: ske-gui
 description: Syntasso SKE GUI Helm chart
 type: application
 version: 0.35.1
-appVersion: "v0.17.11"
+appVersion: "v0.17.12"
