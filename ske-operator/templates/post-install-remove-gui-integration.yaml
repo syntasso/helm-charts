@@ -1,0 +1,41 @@
+{{- if not (and (hasKey .Values "guiIntegration") (eq (default false .Values.guiIntegration.enabled) true)) }}
+{{- $root := . }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: remove-gui-integration
+  namespace: kratix-platform-system
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "4"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  template:
+    spec:
+      serviceAccountName: ske-operator-controller-manager
+      restartPolicy: Never
+      {{- $pullSecret := (include "ske-operator.effectivePullSecretName" $root | trim) -}}
+      {{- if $pullSecret }}
+      imagePullSecrets:
+        - name: {{ $pullSecret | quote }}
+      {{- end }}
+      containers:
+        - name: remove-gui
+          image: {{ $root.Values.imageRegistry.host }}/{{ $root.Values.imageRegistry.skeOperatorImage.name }}:{{ $root.Chart.AppVersion }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -exu
+              kubectl delete skeintegrations.platform.syntasso.io gui-integration --ignore-not-found
+          resources:
+            {{- $root.Values.skeDeployment.deployJob.resources | toYaml | nindent 12 }}
+      {{- with $root.Values.nodeSelector }}
+      nodeSelector:
+        {{- . | toYaml | nindent 8 }}
+      {{- end }}
+      {{- with $root.Values.tolerations }}
+      tolerations:
+        {{- . | toYaml | nindent 8 }}
+      {{- end }}
+{{- end }}
