@@ -26,7 +26,14 @@ oidc_secret() {
   [ -n "$remove" ]
   [[ $(printf '%s\n' "$remove" | yq '.metadata.annotations["helm.sh/hook"]') == "post-install,post-upgrade" ]]
   [[ $(printf '%s\n' "$remove" | yq '.metadata.annotations["helm.sh/hook-delete-policy"]') == "before-hook-creation,hook-succeeded" ]]
-  [[ $(printf '%s\n' "$remove" | yq '.spec.template.spec.containers[0].args[0]') == *"kubectl delete skeintegrations.platform.syntasso.io gui-integration --ignore-not-found"* ]]
+  local script
+  script="$(printf '%s\n' "$remove" | yq '.spec.template.spec.containers[0].args[0]')"
+  [[ "$script" == *"kubectl delete skeintegrations.platform.syntasso.io -l app.kubernetes.io/managed-by=ske-operator-chart --field-selector metadata.name=gui-integration --ignore-not-found"* ]]
+  [[ "$script" == *"kubectl wait --for=condition=Established crd/skeintegrations.platform.syntasso.io --timeout=60s"* ]]
+  local wait_line delete_line
+  wait_line="$(printf '%s\n' "$script" | grep -n 'kubectl wait --for=condition=Established' | cut -d: -f1)"
+  delete_line="$(printf '%s\n' "$script" | grep -n 'kubectl delete skeintegrations' | cut -d: -f1)"
+  [ "$wait_line" -lt "$delete_line" ]
 }
 
 @test "gui: enabled renders the SKEIntegration, the deploy Job and no remove Job" {
@@ -46,6 +53,17 @@ oidc_secret() {
   deploy="$(job "$output" deploy-gui-integration)"
   [[ $(printf '%s\n' "$deploy" | yq '.metadata.annotations["helm.sh/hook"]') == "post-install,post-upgrade" ]]
   [[ $(printf '%s\n' "$deploy" | yq '.spec.template.spec.containers[0].args[0]') == *"kubectl apply -f /etc/config/gui-integration/gui-integration.yaml"* ]]
+  [[ $(printf '%s\n' "$config" | yq '.metadata.labels["app.kubernetes.io/managed-by"]') == "ske-operator-chart" ]]
+
+  local configmap
+  configmap="$(printf '%s\n' "$output" | yq 'select(.kind == "ConfigMap" and .data["gui-integration"] != null)')"
+  [[ $(printf '%s\n' "$configmap" | yq '.metadata.namespace') == "kratix-platform-system" ]]
+  [[ $(printf '%s\n' "$deploy" | yq '.spec.template.spec.volumes[0].configMap.name') == $(printf '%s\n' "$configmap" | yq '.metadata.name') ]]
+  [[ $(printf '%s\n' "$deploy" | yq '.spec.template.spec.volumes[0].configMap.items[0].key') == "gui-integration" ]]
+  local mount_path item_path
+  mount_path="$(printf '%s\n' "$deploy" | yq '.spec.template.spec.containers[0].volumeMounts[] | select(.name == "gui-integration-config-volume") | .mountPath')"
+  item_path="$(printf '%s\n' "$deploy" | yq '.spec.template.spec.volumes[0].configMap.items[0].path')"
+  [[ "$mount_path/$item_path" == "/etc/config/gui-integration/gui-integration.yaml" ]]
 
   [ -z "$(job "$output" remove-gui-integration)" ]
 }
@@ -96,6 +114,35 @@ oidc_secret() {
   [[ $(ske_operator_config "$output" | yq '.imageRegistry.guiImage') == "syntasso/ske-gui" ]]
 }
 
+@test "gui: operator config renders with values from before the GUI image existed" {
+  run helm_ske_operator --set imageRegistry.guiImage=null
+  [ "$status" -eq 0 ]
+
+  [[ $(ske_operator_config "$output" | yq '.imageRegistry.guiImage') == "syntasso/ske-gui" ]]
+}
+
+@test "gui: a version that looks like a number stays a string" {
+  run helm_ske_operator --set guiIntegration.enabled=true --set guiIntegration.version=1.10
+  [ "$status" -eq 0 ]
+
+  local config
+  config="$(gui_config "$output")"
+  [[ $(printf '%s\n' "$config" | yq '.spec.version | tag') == "!!str" ]]
+  [[ $(printf '%s\n' "$config" | yq '.spec.version') == "1.10" ]]
+}
+
+@test "gui: uninstall with deleteOnUninstall removes the GUI before Kratix" {
+  run helm_ske_operator --set global.skeDeployment.deleteOnUninstall=true
+  [ "$status" -eq 0 ]
+
+  local script gui_line kratix_line
+  script="$(job "$output" delete-ske-deployment | yq '.spec.template.spec.containers[0].args[0]')"
+  [[ "$script" == *"kubectl delete skeintegrations.platform.syntasso.io gui-integration --ignore-not-found --timeout=300s"* ]]
+  gui_line="$(printf '%s\n' "$script" | grep -n 'kubectl delete skeintegrations' | cut -d: -f1)"
+  kratix_line="$(printf '%s\n' "$script" | grep -n 'kubectl delete kratixes' | cut -d: -f1)"
+  [ "$gui_line" -lt "$kratix_line" ]
+}
+
 # update-ske-operator-gui, run against a copy of the repo layout with a fake gh.
 setup_update_script() {
   workdir="$(mktemp -d)"
@@ -105,6 +152,7 @@ setup_update_script() {
   cat > "$workdir/bin/gh" <<EOF
 #!/usr/bin/env bash
 printf '%s\n' $1
+[[ " \$* " == *" --exclude-pre-releases "* ]] || echo ske-gui-v9.0.0
 EOF
   chmod +x "$workdir/bin/gh"
 }

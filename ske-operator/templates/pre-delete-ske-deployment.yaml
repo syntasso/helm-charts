@@ -29,6 +29,7 @@ spec:
           args:
             - |
               set -exu
+              kubectl delete skeintegrations.platform.syntasso.io gui-integration --ignore-not-found --timeout=300s
               kubectl delete kratixes.platform.syntasso.io kratix --ignore-not-found --timeout=300s
               # The CR is gone, so the operator will not recreate the Deployment.
               kubectl delete deployments/kratix-platform-controller-manager -n kratix-platform-system --ignore-not-found --timeout=300s

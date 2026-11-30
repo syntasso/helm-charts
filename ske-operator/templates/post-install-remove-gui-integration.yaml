@@ -27,7 +27,8 @@ spec:
           args:
             - |
               set -exu
-              kubectl delete skeintegrations.platform.syntasso.io gui-integration --ignore-not-found
+              kubectl wait --for=condition=Established crd/skeintegrations.platform.syntasso.io --timeout=60s
+              kubectl delete skeintegrations.platform.syntasso.io -l app.kubernetes.io/managed-by=ske-operator-chart --field-selector metadata.name=gui-integration --ignore-not-found
           resources:
             {{- $root.Values.skeDeployment.deployJob.resources | toYaml | nindent 12 }}
       {{- with $root.Values.nodeSelector }}
