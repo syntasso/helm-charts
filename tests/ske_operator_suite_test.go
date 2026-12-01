@@ -8,6 +8,10 @@ import (
 	. "github.com/onsi/gomega"
 )
 
+var _ = BeforeSuite(func() {
+	certManagerManifest = downloadCertManagerManifest()
+})
+
 var skeLicenseToken string
 var _ = BeforeEach(func() {
 	skeLicenseToken = os.Getenv("SKE_LICENSE_TOKEN")

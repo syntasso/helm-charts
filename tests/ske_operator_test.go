@@ -3,8 +3,11 @@ package skeoperator_test
 import (
 	"encoding/base64"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -20,19 +23,27 @@ var (
 	timeout     = time.Second * 100
 	longTimeout = time.Second * 1200
 
-	kubectlTimeout            = time.Second * 60
-	kubectlMediumTimeout      = time.Second * 120
-	kubectlLongTimeout        = time.Second * 300
-	certManagerWebhookTimeout = time.Second * 300
+	kubectlTimeout             = time.Second * 60
+	kubectlMediumTimeout       = time.Second * 120
+	kubectlLongTimeout         = time.Second * 300
+	certManagerWebhookTimeout  = time.Second * 300
+	certManagerDownloadTimeout = time.Second * 120
 
 	context = "--context=kind-platform"
 )
+
+const certManagerManifestURL = "https://github.com/cert-manager/cert-manager/releases/download/v1.15.0/cert-manager.yaml"
+
+// certManagerManifest is the path to a local copy of the cert-manager manifest.
+// It is downloaded once in BeforeSuite. Downloading it from GitHub in every test
+// sometimes fails, and one failed download fails the whole run.
+var certManagerManifest string
 
 var _ = Describe("ske-operator helm chart", func() {
 	When("global.skeOperator.tlsConfig.certManager.disabled=false", func() {
 		var kratixVersion, upgradedKratixVersion, creationTimestamp, gitStateStoreCreationTimestamp, destinationCreationTimestamp string
 		BeforeEach(func() {
-			run("kubectl", context, "apply", "-f=https://github.com/cert-manager/cert-manager/releases/download/v1.15.0/cert-manager.yaml")
+			run("kubectl", context, "apply", "-f="+certManagerManifest)
 			run("kubectl", context, "wait", "crd/certificates.cert-manager.io", "--for=condition=established", "--timeout="+formatTimeout(kubectlTimeout))
 			validateCertManagerWebhook()
 		})
@@ -41,7 +52,7 @@ var _ = Describe("ske-operator helm chart", func() {
 			// clean up helm release if test failed before the uninstall step
 			runLongTimeout("helm", "uninstall", "ske-operator", "-n=kratix-platform-system", "--wait", "--ignore-not-found")
 			runLongTimeout("kubectl", context, "delete", "namespace", "kratix-platform-system", "--timeout="+formatTimeout(kubectlLongTimeout), "--ignore-not-found")
-			run("kubectl", context, "delete", "-f=https://github.com/cert-manager/cert-manager/releases/download/v1.15.0/cert-manager.yaml")
+			run("kubectl", context, "delete", "-f="+certManagerManifest)
 			deleteCRDs(context)
 		})
 
@@ -388,14 +399,14 @@ var _ = Describe("ske-operator helm chart", func() {
 			When("deploying the chart", func() {
 				BeforeEach(func() {
 					runLongTimeout("helm", "uninstall", "ske-operator", "-n=kratix-platform-system", "--ignore-not-found", "--wait")
-					run("kubectl", context, "apply", "-f=https://github.com/cert-manager/cert-manager/releases/download/v1.15.0/cert-manager.yaml")
+					run("kubectl", context, "apply", "-f="+certManagerManifest)
 					run("kubectl", context, "wait", "crd/certificates.cert-manager.io", "--for=condition=established", "--timeout="+fmt.Sprintf("%ds", int(kubectlTimeout.Seconds())))
 					validateCertManagerWebhook()
 				})
 
 				AfterEach(func() {
 					runLongTimeout("kubectl", context, "delete", "namespace", "kratix-platform-system", "--timeout="+formatTimeout(kubectlLongTimeout), "--ignore-not-found")
-					run("kubectl", context, "delete", "-f=https://github.com/cert-manager/cert-manager/releases/download/v1.15.0/cert-manager.yaml")
+					run("kubectl", context, "delete", "-f="+certManagerManifest)
 					deleteCRDs(context)
 				})
 
@@ -446,14 +457,14 @@ var _ = Describe("ske-operator helm chart", func() {
 			When("deploying the chart", func() {
 				BeforeEach(func() {
 					runLongTimeout("helm", "uninstall", "ske-operator", "-n=kratix-platform-system", "--ignore-not-found", "--wait")
-					run("kubectl", context, "apply", "-f=https://github.com/cert-manager/cert-manager/releases/download/v1.15.0/cert-manager.yaml")
+					run("kubectl", context, "apply", "-f="+certManagerManifest)
 					run("kubectl", context, "wait", "crd/certificates.cert-manager.io", "--for=condition=established", "--timeout="+fmt.Sprintf("%ds", int(kubectlTimeout.Seconds())))
 					validateCertManagerWebhook()
 				})
 
 				AfterEach(func() {
 					runLongTimeout("kubectl", context, "delete", "namespace", "kratix-platform-system", "--timeout="+formatTimeout(kubectlLongTimeout), "--ignore-not-found")
-					run("kubectl", context, "delete", "-f=https://github.com/cert-manager/cert-manager/releases/download/v1.15.0/cert-manager.yaml")
+					run("kubectl", context, "delete", "-f="+certManagerManifest)
 					deleteCRDs(context)
 				})
 
@@ -566,14 +577,14 @@ var _ = Describe("ske-operator helm chart", func() {
 
 		When("deleteOnUninstall is set to true", func() {
 			BeforeEach(func() {
-				run("kubectl", context, "apply", "-f=https://github.com/cert-manager/cert-manager/releases/download/v1.15.0/cert-manager.yaml")
+				run("kubectl", context, "apply", "-f="+certManagerManifest)
 				run("kubectl", context, "wait", "crd/certificates.cert-manager.io", "--for=condition=established", "--timeout="+fmt.Sprintf("%ds", int(kubectlTimeout.Seconds())))
 				validateCertManagerWebhook()
 			})
 
 			AfterEach(func() {
 				runLongTimeout("kubectl", context, "delete", "namespace", "kratix-platform-system", "--timeout="+formatTimeout(kubectlLongTimeout), "--ignore-not-found")
-				run("kubectl", context, "delete", "-f=https://github.com/cert-manager/cert-manager/releases/download/v1.15.0/cert-manager.yaml")
+				run("kubectl", context, "delete", "-f="+certManagerManifest)
 				deleteCRDs(context)
 			})
 
@@ -660,6 +671,26 @@ func validateCertManagerWebhook() {
 	Eventually(func(g Gomega) {
 		runGinkgo(g, "kubectl", context, "apply", "-f", "assets/example-issuer.yaml", "--dry-run=server")
 	}, certManagerWebhookTimeout, interval).Should(Succeed())
+}
+
+func downloadCertManagerManifest() string {
+	manifestDirectory, err := os.MkdirTemp("", "cert-manager")
+	Expect(err).NotTo(HaveOccurred())
+	DeferCleanup(os.RemoveAll, manifestDirectory)
+
+	manifestPath := filepath.Join(manifestDirectory, "cert-manager.yaml")
+	Eventually(func(g Gomega) {
+		response, err := http.Get(certManagerManifestURL)
+		g.Expect(err).NotTo(HaveOccurred())
+		defer response.Body.Close()
+		g.Expect(response.StatusCode).To(Equal(http.StatusOK))
+
+		manifest, err := io.ReadAll(response.Body)
+		g.Expect(err).NotTo(HaveOccurred())
+		g.Expect(os.WriteFile(manifestPath, manifest, 0o644)).To(Succeed())
+	}, certManagerDownloadTimeout, 5*time.Second).Should(Succeed())
+
+	return manifestPath
 }
 
 func formatTimeout(timeout time.Duration) string {
