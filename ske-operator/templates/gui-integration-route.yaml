@@ -1,0 +1,27 @@
+{{- with .Values.guiIntegration }}
+{{- if and (eq (default false .enabled) true) (dig "route" "enabled" false .) }}
+{{- if not ($.Capabilities.APIVersions.Has "route.openshift.io/v1/Route") }}
+{{- fail "guiIntegration.route needs OpenShift's Route API, which this cluster does not have; use guiIntegration.ingress instead" }}
+{{- end }}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ske-gui-server
+  namespace: kratix-platform-system
+  labels:
+    app.kubernetes.io/name: ske-gui-server
+    app.kubernetes.io/managed-by: ske-operator-chart
+spec:
+  {{- with .route.host }}
+  host: {{ . | quote }}
+  {{- end }}
+  to:
+    kind: Service
+    name: ske-gui-server
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+{{- end }}
+{{- end }}

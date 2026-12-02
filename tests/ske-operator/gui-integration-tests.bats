@@ -192,3 +192,64 @@ EOF
   [ "$status" -eq 0 ]
   [[ $(ske_deployment_config "$output" | yq '.spec.featureFlags') == "null" ]]
 }
+
+gui_exposure() {
+  printf '%s\n' "$1" | yq "select(.kind == \"$2\" and .metadata.name == \"ske-gui-server\")"
+}
+
+@test "gui: no Ingress or Route unless asked for" {
+  run helm_ske_operator --set guiIntegration.enabled=true --api-versions route.openshift.io/v1/Route
+  [ "$status" -eq 0 ]
+  [ -z "$(gui_exposure "$output" Ingress)" ]
+  [ -z "$(gui_exposure "$output" Route)" ]
+}
+
+@test "gui: an Ingress for the GUI Service with the host, class, TLS and annotations" {
+  run helm_ske_operator --set guiIntegration.enabled=true \
+    --set guiIntegration.ingress.enabled=true \
+    --set guiIntegration.ingress.host=gui.example.com \
+    --set guiIntegration.ingress.className=nginx \
+    --set guiIntegration.ingress.tlsSecretName=ske-gui-tls \
+    --set 'guiIntegration.ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt'
+  [ "$status" -eq 0 ]
+
+  local ingress
+  ingress="$(gui_exposure "$output" Ingress)"
+  [[ $(printf '%s\n' "$ingress" | yq '.metadata.namespace') == "kratix-platform-system" ]]
+  [[ $(printf '%s\n' "$ingress" | yq '.metadata.annotations["cert-manager.io/cluster-issuer"]') == "letsencrypt" ]]
+  [[ $(printf '%s\n' "$ingress" | yq '.spec.ingressClassName') == "nginx" ]]
+  [[ $(printf '%s\n' "$ingress" | yq -o=json -I=0 '.spec.tls') == '[{"hosts":["gui.example.com"],"secretName":"ske-gui-tls"}]' ]]
+  [[ $(printf '%s\n' "$ingress" | yq -o=json -I=0 '.spec.rules') == '[{"host":"gui.example.com","http":{"paths":[{"path":"/","pathType":"Prefix","backend":{"service":{"name":"ske-gui-server","port":{"name":"http"}}}}]}}]' ]]
+}
+
+@test "gui: an Ingress needs a host" {
+  run helm_ske_operator --set guiIntegration.enabled=true --set guiIntegration.ingress.enabled=true
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"guiIntegration.ingress.host is required"* ]]
+}
+
+@test "gui: a Route with edge TLS on a cluster with the Route API" {
+  run helm_ske_operator --set guiIntegration.enabled=true \
+    --set guiIntegration.route.enabled=true \
+    --set guiIntegration.route.host=gui.apps.example.com \
+    --api-versions route.openshift.io/v1/Route
+  [ "$status" -eq 0 ]
+
+  local route
+  route="$(gui_exposure "$output" Route)"
+  [[ $(printf '%s\n' "$route" | yq -o=json -I=0 '.spec') == '{"host":"gui.apps.example.com","to":{"kind":"Service","name":"ske-gui-server"},"port":{"targetPort":"http"},"tls":{"termination":"edge","insecureEdgeTerminationPolicy":"Redirect"}}' ]]
+}
+
+@test "gui: asking for a Route on a cluster without the Route API fails with a reason" {
+  run helm_ske_operator --set guiIntegration.enabled=true --set guiIntegration.route.enabled=true
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"guiIntegration.route needs OpenShift's Route API"* ]]
+}
+
+@test "gui: no Ingress or Route while the GUI is off" {
+  run helm_ske_operator --set guiIntegration.ingress.enabled=true --set guiIntegration.ingress.host=gui.example.com \
+    --set guiIntegration.route.enabled=true --api-versions route.openshift.io/v1/Route
+  [ "$status" -eq 0 ]
+  [ -z "$(gui_exposure "$output" Ingress)" ]
+  [ -z "$(gui_exposure "$output" Route)" ]
+}
