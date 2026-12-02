@@ -13,7 +13,12 @@ data:
       name: kratix
     spec:
       version: {{ .version | default "latest" }}
-{{- with .featureFlags }}
+{{- $featureFlags := deepCopy (default dict .featureFlags) }}
+{{- if eq (dig "guiIntegration" "enabled" false $.Values.AsMap) true }}
+{{- /* The SKE GUI lists requests through the per-Promise roles this flag makes Kratix write. */}}
+{{- $_ := set $featureFlags "promiseAggregationRoles" true }}
+{{- end }}
+{{- with $featureFlags }}
       featureFlags:
 {{- toYaml . | nindent 8 }}
 {{- end }}

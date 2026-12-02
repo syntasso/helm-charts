@@ -426,7 +426,8 @@ portalIntegration:
   #       provider: github
   #       repositoryName: platform-catalog
 guiIntegration:
-  # Set to true to deploy the SKE GUI
+  # Set to true to deploy the SKE GUI. This also turns on Kratix's promiseAggregationRoles feature flag,
+  # which writes a view and an edit ClusterRole per Promise; the GUI lists requests through them.
   enabled: false
   # The version of the SKE GUI to deploy
   version: "v1.0.0"

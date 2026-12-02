@@ -171,3 +171,24 @@ EOF
   [[ "$output" == *"No ske-gui release from 1.0.0"* ]]
   [[ $(yq '.guiIntegration.version' "$workdir/ske-operator/values.yaml") == "v1.0.0" ]]
 }
+
+@test "gui: turns on Kratix's promiseAggregationRoles flag, keeping other flags" {
+  run helm_ske_operator --set guiIntegration.enabled=true --set skeDeployment.featureFlags.dryRun=true
+  [ "$status" -eq 0 ]
+  local kratix
+  kratix="$(ske_deployment_config "$output")"
+  [[ $(printf '%s\n' "$kratix" | yq '.spec.featureFlags.promiseAggregationRoles') == "true" ]]
+  [[ $(printf '%s\n' "$kratix" | yq '.spec.featureFlags.dryRun') == "true" ]]
+}
+
+@test "gui: the GUI needs promiseAggregationRoles, so it stays on even when set to false" {
+  run helm_ske_operator --set guiIntegration.enabled=true --set skeDeployment.featureFlags.promiseAggregationRoles=false
+  [ "$status" -eq 0 ]
+  [[ $(ske_deployment_config "$output" | yq '.spec.featureFlags.promiseAggregationRoles') == "true" ]]
+}
+
+@test "gui: leaves promiseAggregationRoles alone while the GUI is off" {
+  run helm_ske_operator
+  [ "$status" -eq 0 ]
+  [[ $(ske_deployment_config "$output" | yq '.spec.featureFlags') == "null" ]]
+}
