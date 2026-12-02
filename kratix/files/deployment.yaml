@@ -39,7 +39,7 @@ spec:
                 configMapKeyRef:
                   key: PIPELINE_ADAPTER_IMG
                   name: kratix-platform-pipeline-adapter-config
-          image: syntasso-community.docker.reo.dev/syntasso/kratix-platform@sha256:15f309cb8d3cb4a4fbccc2a0f5e814729c838d4fd311852fa2ab80d7d146195a
+          image: syntasso-community.docker.reo.dev/syntasso/kratix-platform@sha256:8e307453e75066a95c339839413fec34d62654d2a77d126ccac26cda53db4ad4
           livenessProbe:
             httpGet:
               path: /healthz
