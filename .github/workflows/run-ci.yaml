@@ -152,6 +152,7 @@ jobs:
               - 'ske-gui/**'
               - 'tests/chart-tests.bats'
               - 'scripts/test-charts.sh'
+              - 'scripts/update-ske-gui'
             ske-operator-chart-tests:
               - 'ske-operator/**'
               - 'tests/ske-operator/**'

@@ -127,3 +127,45 @@ cr_from_configmap() {
     [[ $(echo "$container" | yq '.resources.requests.cpu') == "100m" ]]
   done
 }
+
+# --- scripts/update-ske-gui ---
+
+setup_update_ske_gui() {
+  workdir="$(mktemp -d)"
+  mkdir -p "$workdir/scripts" "$workdir/bin"
+  cp "$REPO_ROOT/scripts/update-ske-gui" "$workdir/scripts/"
+  cp -r "$REPO_ROOT/ske-gui" "$workdir/ske-gui"
+  cat > "$workdir/bin/gh" <<EOF2
+#!/usr/bin/env bash
+printf '%s\n' $1
+EOF2
+  chmod +x "$workdir/bin/gh"
+}
+
+run_update_ske_gui() {
+  (cd "$workdir" && PATH="$workdir/bin:$PATH" ./scripts/update-ske-gui)
+}
+
+@test "update-ske-gui: a Headlamp patch tagged headlamp-ske reaches the Headlamp chart" {
+  setup_update_ske_gui "headlamp-ske-v0.17.14 ske-gui-v1.0.0 ske-gui-v0.17.13"
+  run run_update_ske_gui
+  [ "$status" -eq 0 ]
+  [[ $(yq '.appVersion' "$workdir/ske-gui/Chart.yaml") == "v0.17.14" ]]
+  [[ $(yq '.imageRegistry.imageVersion' "$workdir/ske-gui/values.yaml") == "v0.17.14" ]]
+}
+
+@test "update-ske-gui: takes the highest 0.x version, whatever its tag name or listing order" {
+  setup_update_ske_gui "ske-gui-v0.17.13 headlamp-ske-v0.17.9 ske-gui-v0.9.0"
+  run run_update_ske_gui
+  [ "$status" -eq 0 ]
+  [[ $(yq '.appVersion' "$workdir/ske-gui/Chart.yaml") == "v0.17.13" ]]
+}
+
+@test "update-ske-gui: a new SKE GUI release leaves the Headlamp chart alone" {
+  setup_update_ske_gui "ske-gui-v1.0.0"
+  before="$(yq '.appVersion' "$REPO_ROOT/ske-gui/Chart.yaml")"
+  run run_update_ske_gui
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"No release found for ske gui"* ]]
+  [[ $(yq '.appVersion' "$workdir/ske-gui/Chart.yaml") == "$before" ]]
+}
