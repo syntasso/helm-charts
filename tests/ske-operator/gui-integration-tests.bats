@@ -74,12 +74,12 @@ oidc_secret() {
   [[ "$output" == *"guiIntegration.version is required"* ]]
 }
 
-@test "gui: settings pass through to spec.gui" {
+@test "gui: guiIntegration.config passes through to spec.gui" {
   run helm_ske_operator --set guiIntegration.enabled=true \
-    --set guiIntegration.gui.publicURL=https://gui.example.com \
-    --set guiIntegration.gui.oidc.issuerURL=https://idp.example.com \
-    --set 'guiIntegration.gui.oidc.groupsPrefix=oidc:' \
-    --set 'guiIntegration.gui.oidc.scopes={openid,groups,offline_access}'
+    --set guiIntegration.config.publicURL=https://gui.example.com \
+    --set guiIntegration.config.oidc.issuerURL=https://idp.example.com \
+    --set 'guiIntegration.config.oidc.groupsPrefix=oidc:' \
+    --set 'guiIntegration.config.oidc.scopes={openid,groups,offline_access}'
   [ "$status" -eq 0 ]
 
   local config

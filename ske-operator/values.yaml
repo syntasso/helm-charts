@@ -441,10 +441,13 @@ guiIntegration:
   # Passed through as the SKEIntegration's spec.gui; every field is optional. See the SKE GUI docs.
   # Whoever can edit the gui SKEIntegration chooses which identity provider the GUI trusts,
   # so restrict who can edit SKEIntegrations as you would cluster-admin.
-  gui: {}
+  config: {}
   # Example:
-  # gui:
+  # config:
   #   publicURL: https://gui.example.com
+  #   ingress:
+  #     host: gui.example.com
+  #     tlsSecretName: ske-gui-tls
   #   oidc:
   #     issuerURL: https://idp.example.com
   #     clientID: ske-gui
