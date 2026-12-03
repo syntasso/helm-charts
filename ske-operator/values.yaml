@@ -451,6 +451,10 @@ guiIntegration:
   #     clientID: ske-gui
   #     groupsPrefix: "oidc:"
   #     scopes: [openid, profile, email, groups, offline_access]
+  # Or, on OpenShift, sign in with OpenShift's login through oauth-proxy (needs route.enabled, not ingress):
+  # config:
+  #   openshift:
+  #     image: registry.redhat.io/openshift4/ose-oauth-proxy:v4.17 # the tag matching your OpenShift version
   # An Ingress named ske-gui-server for the GUI's Service, created by this chart.
   ingress:
     enabled: false
@@ -460,7 +464,8 @@ guiIntegration:
     # TLS ends before the Ingress (e.g. at a load balancer): the GUI's sign-in cookie only works over HTTPS.
     tlsSecretName: ""
     annotations: {} # e.g. cert-manager.io/cluster-issuer: letsencrypt
-  # An OpenShift Route named ske-gui-server, with edge TLS, created by this chart. Needs the Route API.
+  # An OpenShift Route named ske-gui-server, created by this chart. Needs the Route API.
+  # Edge TLS, or reencrypt to oauth-proxy when config.openshift is set.
   route:
     enabled: false
     host: "" # unset: OpenShift chooses one

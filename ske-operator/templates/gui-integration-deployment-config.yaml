@@ -3,6 +3,14 @@
     (eq (default false .Values.guiIntegration.enabled) true)
 }}
 {{- with .Values.guiIntegration }}
+{{- if dig "config" "openshift" nil . }}
+{{- if not (dig "route" "enabled" false .) }}
+{{- fail "guiIntegration.config.openshift needs guiIntegration.route.enabled: OpenShift's login sends people back to Route ske-gui-server" }}
+{{- end }}
+{{- if dig "ingress" "enabled" false . }}
+{{- fail "guiIntegration.config.openshift cannot be used with guiIntegration.ingress: only the reencrypt Route reaches oauth-proxy" }}
+{{- end }}
+{{- end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
