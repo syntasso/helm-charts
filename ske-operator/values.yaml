@@ -446,14 +446,24 @@ guiIntegration:
   # Example:
   # config:
   #   publicURL: https://gui.example.com
-  #   ingress:
-  #     host: gui.example.com
-  #     tlsSecretName: ske-gui-tls
   #   oidc:
   #     issuerURL: https://idp.example.com
   #     clientID: ske-gui
   #     groupsPrefix: "oidc:"
   #     scopes: [openid, profile, email, groups, offline_access]
+  # An Ingress named ske-gui-server for the GUI's Service, created by this chart.
+  ingress:
+    enabled: false
+    host: "" # required when enabled, e.g. gui.example.com
+    className: "" # unset: the cluster's default IngressClass
+    # The Secret holding the certificate for host; with cert-manager, the Secret it should create. Needed unless
+    # TLS ends before the Ingress (e.g. at a load balancer): the GUI's sign-in cookie only works over HTTPS.
+    tlsSecretName: ""
+    annotations: {} # e.g. cert-manager.io/cluster-issuer: letsencrypt
+  # An OpenShift Route named ske-gui-server, with edge TLS, created by this chart. Needs the Route API.
+  route:
+    enabled: false
+    host: "" # unset: OpenShift chooses one
   # The OIDC client secret. When set, the chart creates Secret ske-gui-server-oidc (key client-secret)
   # in kratix-platform-system. Leave empty and create that Secret yourself to keep it out of Helm values.
   oidcClientSecret: ""

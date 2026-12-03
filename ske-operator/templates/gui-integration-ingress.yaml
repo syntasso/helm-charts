@@ -1,0 +1,37 @@
+{{- with .Values.guiIntegration }}
+{{- if and (eq (default false .enabled) true) (dig "ingress" "enabled" false .) }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ske-gui-server
+  namespace: kratix-platform-system
+  labels:
+    app.kubernetes.io/name: ske-gui-server
+  {{- with .ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .ingress.className }}
+  ingressClassName: {{ . | quote }}
+  {{- end }}
+  {{- $host := required "guiIntegration.ingress.host is required when guiIntegration.ingress.enabled is true" .ingress.host }}
+  {{- with .ingress.tlsSecretName }}
+  tls:
+    - hosts:
+        - {{ $host | quote }}
+      secretName: {{ . | quote }}
+  {{- end }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ske-gui-server
+                port:
+                  name: http
+{{- end }}
+{{- end }}
