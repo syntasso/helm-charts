@@ -11,7 +11,18 @@ CHART_DISTRIBUTION=$root/kratix/templates/distribution.yaml
 CHART_DEPLOYMENT=$root/kratix/files/deployment.yaml
 CHART_SERVICEACCOUNT=$root/kratix/templates/serviceaccount.yaml
 
-yq 'select(.kind == "CustomResourceDefinition")' ${kratixDist} > ${CHART_CRDS}
+# Copy the CRD documents as written, so the chart's CRDs match the distribution
+# line for line. yq would re-indent lists and re-wrap long descriptions.
+awk '
+  function flush() {
+    if (isCrd) { if (written++) printf "---\n"; printf "%s", doc }
+    doc = ""; isCrd = 0
+  }
+  /^---[[:space:]]*$/ { flush(); next }
+  /^kind:[[:space:]]*CustomResourceDefinition[[:space:]]*$/ { isCrd = 1 }
+  { doc = doc $0 "\n" }
+  END { flush() }
+' ${kratixDist} > ${CHART_CRDS}
 yq 'select(.kind == "Deployment")' ${kratixDist} > ${CHART_DEPLOYMENT}
 
 # Generate ServiceAccount template from the distribution

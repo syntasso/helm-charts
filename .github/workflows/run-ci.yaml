@@ -10,6 +10,7 @@ on:
     paths:
       - tests/**
       - scripts/test-charts.sh
+      - scripts/generate-templates-and-crds
       - ske-operator/**
       - ske-gui/**
       - backstage-controller/**
@@ -153,6 +154,7 @@ jobs:
               - 'tests/chart-tests.bats'
               - 'scripts/test-charts.sh'
               - 'scripts/update-ske-gui'
+              - 'scripts/generate-templates-and-crds'
             ske-operator-chart-tests:
               - 'ske-operator/**'
               - 'tests/ske-operator/**'
