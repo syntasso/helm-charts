@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.134.0](https://github.com/syntasso/helm-charts/compare/ske-operator-0.133.0...ske-operator-v0.134.0) (2026-12-03)
+
+
+### Features
+
+* **ske-operator:** guiIntegration installs the SKE GUI through the operator ([#337](https://github.com/syntasso/helm-charts/issues/337)) ([87286c9](https://github.com/syntasso/helm-charts/commit/87286c905c0e5fc03d9643a15e110e35ce19e84b))
+* **ske-operator:** the chart can expose the SKE GUI through an Ingress or an OpenShift Route ([#341](https://github.com/syntasso/helm-charts/issues/341)) ([e57b1a4](https://github.com/syntasso/helm-charts/commit/e57b1a494d90b3cdcec057d91ee49f0675b07fda))
+* **ske-operator:** update ske-portal-controller version (autorelease) ([237bbbd](https://github.com/syntasso/helm-charts/commit/237bbbd29a69b6599ce9265efc4bbcc68881bb83))
+
 ## [0.133.0](https://github.com/syntasso/helm-charts/compare/ske-operator-0.132.0...ske-operator-v0.133.0) (2026-12-02)
 
 
