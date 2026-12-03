@@ -216,6 +216,7 @@ gui_exposure() {
   local ingress
   ingress="$(gui_exposure "$output" Ingress)"
   [[ $(printf '%s\n' "$ingress" | yq '.metadata.namespace') == "kratix-platform-system" ]]
+  [[ $(printf '%s\n' "$ingress" | yq -o=json -I=0 '.metadata.labels') == '{"app.kubernetes.io/name":"ske-gui-server"}' ]]
   [[ $(printf '%s\n' "$ingress" | yq '.metadata.annotations["cert-manager.io/cluster-issuer"]') == "letsencrypt" ]]
   [[ $(printf '%s\n' "$ingress" | yq '.spec.ingressClassName') == "nginx" ]]
   [[ $(printf '%s\n' "$ingress" | yq -o=json -I=0 '.spec.tls') == '[{"hosts":["gui.example.com"],"secretName":"ske-gui-tls"}]' ]]
@@ -237,6 +238,7 @@ gui_exposure() {
 
   local route
   route="$(gui_exposure "$output" Route)"
+  [[ $(printf '%s\n' "$route" | yq -o=json -I=0 '.metadata.labels') == '{"app.kubernetes.io/name":"ske-gui-server"}' ]]
   [[ $(printf '%s\n' "$route" | yq -o=json -I=0 '.spec') == '{"host":"gui.apps.example.com","to":{"kind":"Service","name":"ske-gui-server"},"port":{"targetPort":"http"},"tls":{"termination":"edge","insecureEdgeTerminationPolicy":"Redirect"}}' ]]
 }
 

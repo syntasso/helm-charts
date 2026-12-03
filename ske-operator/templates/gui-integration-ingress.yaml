@@ -7,7 +7,6 @@ metadata:
   namespace: kratix-platform-system
   labels:
     app.kubernetes.io/name: ske-gui-server
-    app.kubernetes.io/managed-by: ske-operator-chart
   {{- with .ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

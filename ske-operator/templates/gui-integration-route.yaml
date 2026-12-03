@@ -10,7 +10,6 @@ metadata:
   namespace: kratix-platform-system
   labels:
     app.kubernetes.io/name: ske-gui-server
-    app.kubernetes.io/managed-by: ske-operator-chart
 spec:
   {{- with .route.host }}
   host: {{ . | quote }}

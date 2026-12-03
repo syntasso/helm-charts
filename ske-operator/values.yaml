@@ -456,7 +456,9 @@ guiIntegration:
     enabled: false
     host: "" # required when enabled, e.g. gui.example.com
     className: "" # unset: the cluster's default IngressClass
-    tlsSecretName: "" # the Secret holding the certificate for host; with cert-manager, the Secret it should create
+    # The Secret holding the certificate for host; with cert-manager, the Secret it should create. Needed unless
+    # TLS ends before the Ingress (e.g. at a load balancer): the GUI's sign-in cookie only works over HTTPS.
+    tlsSecretName: ""
     annotations: {} # e.g. cert-manager.io/cluster-issuer: letsencrypt
   # An OpenShift Route named ske-gui-server, with edge TLS, created by this chart. Needs the Route API.
   route:
