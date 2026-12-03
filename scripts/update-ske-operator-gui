@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+function main() {
+  root=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )/.." &> /dev/null && pwd )
+
+  # 0.x ske-gui releases are the Headlamp GUI, which has its own chart.
+  latest_release="$(gh release list --repo=syntasso/enterprise-kratix --exclude-pre-releases --limit 500 --json tagName --jq '.[].tagName' \
+    | { grep -E '^ske-gui-v[1-9][0-9]*\.[0-9]+\.[0-9]+$' || true; } \
+    | sort -V | tail -n 1)"
+  if [ -z "$latest_release" ]; then
+    echo "No ske-gui release from 1.0.0 up found"
+    exit 1
+  fi
+
+  export latest_version=${latest_release#"ske-gui-"}
+
+  yq -i '.guiIntegration.version = strenv(latest_version)' "${root}/ske-operator/values.yaml"
+}
+
+main

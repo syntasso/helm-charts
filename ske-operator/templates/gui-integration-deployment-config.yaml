@@ -1,0 +1,32 @@
+{{- if and
+    (hasKey .Values "guiIntegration")
+    (eq (default false .Values.guiIntegration.enabled) true)
+}}
+{{- with .Values.guiIntegration }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gui-integration-config
+  namespace: kratix-platform-system
+data:
+  gui-integration: |
+    apiVersion: platform.syntasso.io/v1alpha1
+    kind: SKEIntegration
+    metadata:
+      name: gui-integration
+      labels:
+        app.kubernetes.io/managed-by: ske-operator-chart
+    spec:
+      type: gui
+      version: {{ required "guiIntegration.version is required when guiIntegration.enabled is true" .version | quote }}
+      {{- if and .deploymentConfig (hasKey .deploymentConfig "resources") }}
+      deploymentConfig:
+        resources:
+{{- toYaml .deploymentConfig.resources | nindent 10 }}
+      {{- end }}
+      {{- with .config }}
+      gui:
+{{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
+{{- end }}

@@ -95,6 +95,9 @@ imageRegistry:
     # only to point every portal connection at a different adapter build.
     # Individual connections can override it via portalIntegration.portals[].adapterConfig.image.
     name: "syntasso/ske-portal-controller"
+  guiImage:
+    # The name of the SKE GUI image
+    name: "syntasso/ske-gui"
 # Syntasso Enterprise manifests are available in the S3 bucket below
 # If you are using a custom bucket, update the values accordingly
 releaseStorage:
@@ -422,5 +425,37 @@ portalIntegration:
   #     config:
   #       provider: github
   #       repositoryName: platform-catalog
+guiIntegration:
+  # Set to true to deploy the SKE GUI. This also turns on Kratix's promiseAggregationRoles feature flag,
+  # which writes a view and an edit ClusterRole per Promise; the GUI lists requests through them.
+  enabled: false
+  # The version of the SKE GUI to deploy
+  version: "v1.0.0"
+  deploymentConfig:
+    # The GUI keeps every Promise, request and RBAC object in memory: allow about 2Gi for 30,000 requests
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "100m"
+      limits:
+        memory: "1Gi"
+  # Passed through as the SKEIntegration's spec.gui; every field is optional. See the SKE GUI docs.
+  # Whoever can edit the gui SKEIntegration chooses which identity provider the GUI trusts,
+  # so restrict who can edit SKEIntegrations as you would cluster-admin.
+  config: {}
+  # Example:
+  # config:
+  #   publicURL: https://gui.example.com
+  #   ingress:
+  #     host: gui.example.com
+  #     tlsSecretName: ske-gui-tls
+  #   oidc:
+  #     issuerURL: https://idp.example.com
+  #     clientID: ske-gui
+  #     groupsPrefix: "oidc:"
+  #     scopes: [openid, profile, email, groups, offline_access]
+  # The OIDC client secret. When set, the chart creates Secret ske-gui-server-oidc (key client-secret)
+  # in kratix-platform-system. Leave empty and create that Secret yourself to keep it out of Helm values.
+  oidcClientSecret: ""
 additionalResources: []
 # Any additional k8s resources, such as Secrets, Configmaps

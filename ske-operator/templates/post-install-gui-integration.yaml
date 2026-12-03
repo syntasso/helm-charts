@@ -1,0 +1,56 @@
+{{- if and
+    (hasKey .Values "guiIntegration")
+    (eq (default false .Values.guiIntegration.enabled) true)
+}}
+{{- $root := . }}
+{{- with $root.Values.guiIntegration }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: deploy-gui-integration
+  namespace: kratix-platform-system
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "4"
+spec:
+  template:
+    spec:
+      serviceAccountName: ske-operator-controller-manager
+      restartPolicy: Never
+      {{- $pullSecret := (include "ske-operator.effectivePullSecretName" $root | trim) -}}
+      {{- if $pullSecret }}
+      imagePullSecrets:
+        - name: {{ $pullSecret | quote }}
+      {{- end }}
+      containers:
+        - name: deploy-ske
+          image: {{ $root.Values.imageRegistry.host }}/{{ $root.Values.imageRegistry.skeOperatorImage.name }}:{{ $root.Chart.AppVersion }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -exu
+              kubectl wait --for=condition=KratixDeploymentReady kratixes/kratix --timeout=300s
+              kubectl apply -f /etc/config/gui-integration/gui-integration.yaml
+          volumeMounts:
+            - name: gui-integration-config-volume
+              mountPath: /etc/config/gui-integration
+          resources:
+            {{- $.Values.skeDeployment.deployJob.resources | toYaml | nindent 12 }}
+      volumes:
+        - name: gui-integration-config-volume
+          configMap:
+            name: gui-integration-config
+            items:
+              - key: gui-integration
+                path: gui-integration.yaml
+      {{- with $root.Values.nodeSelector }}
+      nodeSelector:
+        {{- . | toYaml | nindent 8 }}
+      {{- end }}
+      {{- with $root.Values.tolerations }}
+      tolerations:
+        {{- . | toYaml | nindent 8 }}
+      {{- end }}
+{{- end -}}
+{{- end -}}
