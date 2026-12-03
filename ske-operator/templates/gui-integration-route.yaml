@@ -17,7 +17,7 @@ spec:
   to:
     kind: Service
     name: ske-gui-server
-  {{- if dig "config" "openshift" nil . }}
+  {{- if dig "config" "signIn" "openshift" nil . }}
   port:
     targetPort: https
   tls:
