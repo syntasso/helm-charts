@@ -10,6 +10,7 @@ on:
     paths:
       - tests/**
       - scripts/test-charts.sh
+      - scripts/generate-templates-and-crds
       - ske-operator/**
       - ske-gui/**
       - backstage-controller/**
