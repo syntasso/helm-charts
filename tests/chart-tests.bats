@@ -169,3 +169,52 @@ run_update_ske_gui() {
   [[ "$output" == *"No release found for ske gui"* ]]
   [[ $(yq '.appVersion' "$workdir/ske-gui/Chart.yaml") == "$before" ]]
 }
+
+# --- scripts/generate-templates-and-crds ---
+
+setup_generate_templates_and_crds() {
+  workdir="$(mktemp -d)"
+  mkdir -p "$workdir/scripts" "$workdir/kratix/crds" "$workdir/kratix/templates" "$workdir/kratix/files"
+  cp "$REPO_ROOT/scripts/generate-templates-and-crds" "$workdir/scripts/"
+}
+
+@test "generate-templates-and-crds: the chart CRDs are the distribution's CRD documents, byte for byte" {
+  setup_generate_templates_and_crds
+  # Kubebuilder writes lists without extra indentation and wraps long
+  # descriptions over several lines; the chart must keep both as written.
+  cat > "$workdir/crd-a.yaml" <<'EOF2'
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: as.platform.kratix.io
+spec:
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: A long description that controller-gen wraps over
+          more than one line.
+        type: object
+EOF2
+  cat > "$workdir/crd-b.yaml" <<'EOF2'
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: bs.platform.kratix.io
+spec:
+  versions:
+  - name: v1alpha1
+EOF2
+  {
+    printf 'apiVersion: v1\nkind: Namespace\nmetadata:\n  name: kratix-platform-system\n---\n'
+    cat "$workdir/crd-a.yaml"
+    printf -- '---\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: kratix-platform-controller-manager\n---\n'
+    cat "$workdir/crd-b.yaml"
+    printf -- '---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: kratix-platform-controller-manager\n'
+  } > "$workdir/kratix.yaml"
+  { cat "$workdir/crd-a.yaml"; echo '---'; cat "$workdir/crd-b.yaml"; } > "$workdir/expected-crds.yaml"
+
+  run "$workdir/scripts/generate-templates-and-crds" "$workdir/kratix.yaml"
+  [ "$status" -eq 0 ]
+  diff "$workdir/expected-crds.yaml" "$workdir/kratix/crds/platform_kratix_io_crds.yaml"
+}
