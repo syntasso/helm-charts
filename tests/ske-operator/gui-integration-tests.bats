@@ -259,7 +259,7 @@ gui_exposure() {
 @test "gui: with OpenShift sign-in the Route reencrypts to oauth-proxy's https port" {
   run helm_ske_operator --set guiIntegration.enabled=true \
     --set guiIntegration.route.enabled=true \
-    --set guiIntegration.config.signIn.openshift.image=registry.redhat.io/openshift4/ose-oauth-proxy:v4.17 \
+    --set guiIntegration.config.signIn.openshift.oauthProxyImage=registry.redhat.io/openshift4/ose-oauth-proxy:v4.17 \
     --api-versions route.openshift.io/v1/Route
   [ "$status" -eq 0 ]
 
@@ -270,7 +270,7 @@ gui_exposure() {
 
 @test "gui: OpenShift sign-in needs the Route" {
   run helm_ske_operator --set guiIntegration.enabled=true \
-    --set guiIntegration.config.signIn.openshift.image=registry.redhat.io/openshift4/ose-oauth-proxy:v4.17 \
+    --set guiIntegration.config.signIn.openshift.oauthProxyImage=registry.redhat.io/openshift4/ose-oauth-proxy:v4.17 \
     --api-versions route.openshift.io/v1/Route
   [ "$status" -ne 0 ]
   [[ "$output" == *"guiIntegration.config.signIn.openshift needs guiIntegration.route.enabled"* ]]
@@ -280,7 +280,7 @@ gui_exposure() {
   run helm_ske_operator --set guiIntegration.enabled=true \
     --set guiIntegration.route.enabled=true \
     --set guiIntegration.ingress.enabled=true --set guiIntegration.ingress.host=gui.example.com \
-    --set guiIntegration.config.signIn.openshift.image=registry.redhat.io/openshift4/ose-oauth-proxy:v4.17 \
+    --set guiIntegration.config.signIn.openshift.oauthProxyImage=registry.redhat.io/openshift4/ose-oauth-proxy:v4.17 \
     --api-versions route.openshift.io/v1/Route
   [ "$status" -ne 0 ]
   [[ "$output" == *"guiIntegration.config.signIn.openshift cannot be used with guiIntegration.ingress"* ]]
