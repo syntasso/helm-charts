@@ -17,10 +17,18 @@ spec:
   to:
     kind: Service
     name: ske-gui-server
+  {{- if dig "config" "signIn" "openshift" nil . }}
+  port:
+    targetPort: https
+  tls:
+    termination: reencrypt
+    insecureEdgeTerminationPolicy: Redirect
+  {{- else }}
   port:
     targetPort: http
   tls:
     termination: edge
     insecureEdgeTerminationPolicy: Redirect
+  {{- end }}
 {{- end }}
 {{- end }}
