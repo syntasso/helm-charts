@@ -456,7 +456,7 @@ guiIntegration:
   # config:
   #   signIn:
   #     openshift:
-  #       oauthProxyImage: registry.redhat.io/openshift4/ose-oauth-proxy:v4.17 # the tag matching your OpenShift version
+  #       oauthProxyImage: registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:v4.18 # the tag matching your OpenShift version
   # An Ingress named ske-gui-server for the GUI's Service, created by this chart.
   ingress:
     enabled: false
