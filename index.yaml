@@ -75,6 +75,16 @@ entries:
     version: 0.2.0
   k8s-health-agent:
   - apiVersion: v2
+    appVersion: v0.16.10
+    created: "2026-12-07T15:11:38.916563966Z"
+    description: A Helm Chart for deploying the K8s Health Agent
+    digest: be85c71dbf8852e9e822f17903404ce02b9a0d84ba7a48dd03d061b21b80c39c
+    name: k8s-health-agent
+    type: application
+    urls:
+    - https://github.com/syntasso/helm-charts/releases/download/k8s-health-agent-0.44.0/k8s-health-agent-0.44.0.tgz
+    version: 0.44.0
+  - apiVersion: v2
     appVersion: v0.16.9
     created: "2026-11-25T17:44:56.193260644Z"
     description: A Helm Chart for deploying the K8s Health Agent
@@ -3122,4 +3132,4 @@ entries:
     urls:
     - https://github.com/syntasso/helm-charts/releases/download/ske-operator-0.8.0/ske-operator-0.8.0.tgz
     version: 0.8.0
-generated: "2026-12-07T01:37:47.231756989Z"
+generated: "2026-12-07T15:11:38.917274983Z"
