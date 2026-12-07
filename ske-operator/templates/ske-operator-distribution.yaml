@@ -49,6 +49,19 @@ rules:
       - patch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ske-operator-manager-role
+  namespace: kratix-platform-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   labels:
@@ -373,6 +386,23 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: ske-operator-leader-election-role
+subjects:
+  - kind: ServiceAccount
+    name: ske-operator-controller-manager
+    namespace: kratix-platform-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: ske-operator
+  name: ske-operator-manager-rolebinding
+  namespace: kratix-platform-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ske-operator-manager-role
 subjects:
   - kind: ServiceAccount
     name: ske-operator-controller-manager

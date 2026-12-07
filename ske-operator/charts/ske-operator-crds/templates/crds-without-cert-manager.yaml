@@ -79,13 +79,16 @@ spec:
                 attribution:
                   description: Attribution configures how SKE records who made changes on the platform.
                   properties:
+                    enabled:
+                      default: true
+                      description: |-
+                        Enabled, when false, turns attribution off and deletes its RBAC and
+                        webhook configurations.
+                      type: boolean
                     requireAnnotationsFrom:
                       description: |-
-                        RequireAnnotationsFrom says whose resource requests must carry the
-                        kratix.io/last-changed-by annotation. The SKE Platform Manager rejects a
-                        create or update from them when the annotation is missing. Requests from
-                        anyone else, and deletes, are not checked. When empty, nothing is
-                        checked.
+                        RequireAnnotationsFrom lists ServiceAccounts whose resource request
+                        creates and updates must set kratix.io/last-changed-by. Empty means none.
                       properties:
                         serviceAccounts:
                           description: |-
@@ -3261,6 +3264,12 @@ spec:
 
                         PREVIEW: dry run is not production ready and its API is subject to breaking
                         changes. Do not use it in production.
+                      type: boolean
+                    promiseAggregationRoles:
+                      description: |-
+                        PromiseAggregationRoles makes Kratix write a <promise>-promise-view and a <promise>-promise-edit ClusterRole for
+                        each Promise API, labelled kratix.io/aggregate-to-view and kratix.io/aggregate-to-edit, so other ClusterRoles can
+                        aggregate access to every Promise's requests. The SKE GUI needs them to list requests.
                       type: boolean
                   type: object
                 platformManagerDeploymentConfig:
@@ -9549,6 +9558,79 @@ spec:
                         type: object
                       type: array
                   type: object
+                gui:
+                  description: 'gui configures the SKE GUI, for type: gui. An unset field keeps the GUI''s default.'
+                  properties:
+                    adminSignIn:
+                      description: |-
+                        adminSignIn decides whether the admin can sign in with the password in Secret ske-gui-server-admin.
+                        Turning it off needs oidc, or nobody can sign in. Defaults to true.
+                      type: boolean
+                    oidc:
+                      description: |-
+                        oidc turns on sign-in through your identity provider (OpenID Connect).
+                        The GUI then acts as each person, with their own Kubernetes permissions.
+                        The client secret is read from Secret ske-gui-server-oidc, key client-secret, in kratix-platform-system.
+                        Anyone who can edit this field chooses who the GUI trusts to say who people are, so restrict it like cluster-admin.
+                      properties:
+                        clientID:
+                          description: clientID is the GUI's client ID at the identity provider.
+                          type: string
+                        groupsClaim:
+                          description: groupsClaim is the token claim that lists the person's groups. Defaults to "groups".
+                          type: string
+                        groupsPrefix:
+                          description: |-
+                            groupsPrefix is put in front of each group name, such as "oidc:". Use "-" for no prefix.
+                            Match the cluster's own OIDC settings so existing RoleBindings apply.
+                          type: string
+                        issuerURL:
+                          description: issuerURL is the identity provider's issuer, such as https://login.example.com.
+                          type: string
+                        refreshInterval:
+                          description: |-
+                            refreshInterval is how often the GUI asks the identity provider for each person's current groups, such as "5m".
+                            It only has an effect when scopes include offline_access. "0s" never asks. Defaults to 5m.
+                          type: string
+                        scopes:
+                          description: |-
+                            scopes are the scopes the GUI asks the identity provider for. Defaults to openid, profile, email and groups.
+                            Add offline_access so group changes at the identity provider reach the GUI within minutes.
+                          items:
+                            type: string
+                          type: array
+                        sessionLifetime:
+                          description: sessionLifetime is how long a sign-in lasts, such as "8h". Must be more than 0. Defaults to 8h.
+                          type: string
+                        usernameClaim:
+                          description: usernameClaim is the token claim that names the person. Defaults to "sub".
+                          type: string
+                        usernamePrefix:
+                          description: |-
+                            usernamePrefix is put in front of each username, such as "oidc:". Use "-" for no prefix.
+                            Unset, it is the issuer URL followed by "#", or no prefix when usernameClaim is email, as for the Kubernetes API server.
+                            Match the cluster's own OIDC settings so existing RoleBindings apply.
+                          type: string
+                      required:
+                        - clientID
+                        - groupsPrefix
+                        - issuerURL
+                      type: object
+                    publicURL:
+                      description: |-
+                        publicURL is the address people open the GUI at: scheme and host only, such as https://gui.example.com,
+                        with no path or trailing slash. Required with oidc, because the identity provider sends people back to it.
+                      type: string
+                    rbacSpotChecks:
+                      description: |-
+                        rbacSpotChecks is how many of its access decisions a minute the GUI checks with Kubernetes, logging any difference.
+                        0 turns the checks off. Defaults to 5.
+                      format: int32
+                      type: integer
+                    refresh:
+                      description: refresh is how often the GUI rebuilds what it shows from the cluster, such as "2s". Must be more than 0. Defaults to 2s.
+                      type: string
+                  type: object
                 portals:
                   description: 'Portals declares the portal connections this integration exposes, for type: portal-controller.'
                   items:
@@ -9672,6 +9754,7 @@ spec:
                     - backstage
                     - cortex
                     - portal-controller
+                    - gui
                   type: string
                 version:
                   description: The version of the integration to deploy.
