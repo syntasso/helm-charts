@@ -400,7 +400,7 @@ portalIntegration:
   # Set to true if you want to deploy the SKE Portal Controller
   enabled: false
   # The version of the controller to deploy (moves the bundled adapter image too)
-  version: "v0.16.6"
+  version: "v0.16.7"
   deploymentConfig:
     resources:
       limits:
