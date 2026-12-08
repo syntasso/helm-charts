@@ -77,17 +77,17 @@ oidc_secret() {
 @test "gui: guiIntegration.config passes through to spec.gui" {
   run helm_ske_operator --set guiIntegration.enabled=true \
     --set guiIntegration.config.publicURL=https://gui.example.com \
-    --set guiIntegration.config.oidc.issuerURL=https://idp.example.com \
-    --set 'guiIntegration.config.oidc.groupsPrefix=oidc:' \
-    --set 'guiIntegration.config.oidc.scopes={openid,groups,offline_access}'
+    --set guiIntegration.config.signIn.oidc.issuerURL=https://idp.example.com \
+    --set 'guiIntegration.config.signIn.oidc.groupsPrefix=oidc:' \
+    --set 'guiIntegration.config.signIn.oidc.scopes={openid,groups,offline_access}'
   [ "$status" -eq 0 ]
 
   local config
   config="$(gui_config "$output")"
   [[ $(printf '%s\n' "$config" | yq '.spec.gui.publicURL') == "https://gui.example.com" ]]
-  [[ $(printf '%s\n' "$config" | yq '.spec.gui.oidc.issuerURL') == "https://idp.example.com" ]]
-  [[ $(printf '%s\n' "$config" | yq '.spec.gui.oidc.groupsPrefix') == "oidc:" ]]
-  [[ $(printf '%s\n' "$config" | yq '.spec.gui.oidc.scopes[2]') == "offline_access" ]]
+  [[ $(printf '%s\n' "$config" | yq '.spec.gui.signIn.oidc.issuerURL') == "https://idp.example.com" ]]
+  [[ $(printf '%s\n' "$config" | yq '.spec.gui.signIn.oidc.groupsPrefix') == "oidc:" ]]
+  [[ $(printf '%s\n' "$config" | yq '.spec.gui.signIn.oidc.scopes[2]') == "offline_access" ]]
 }
 
 @test "gui: the OIDC client secret Secret only when a value is given" {
@@ -254,4 +254,34 @@ gui_exposure() {
   [ "$status" -eq 0 ]
   [ -z "$(gui_exposure "$output" Ingress)" ]
   [ -z "$(gui_exposure "$output" Route)" ]
+}
+
+@test "gui: with OpenShift sign-in the Route reencrypts to oauth-proxy's https port" {
+  run helm_ske_operator --set guiIntegration.enabled=true \
+    --set guiIntegration.route.enabled=true \
+    --set guiIntegration.config.signIn.openshift.oauthProxyImage=registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:v4.18 \
+    --api-versions route.openshift.io/v1/Route
+  [ "$status" -eq 0 ]
+
+  local route
+  route="$(gui_exposure "$output" Route)"
+  [[ $(printf '%s\n' "$route" | yq -o=json -I=0 '.spec') == '{"to":{"kind":"Service","name":"ske-gui-server"},"port":{"targetPort":"https"},"tls":{"termination":"reencrypt","insecureEdgeTerminationPolicy":"Redirect"}}' ]]
+}
+
+@test "gui: OpenShift sign-in needs the Route" {
+  run helm_ske_operator --set guiIntegration.enabled=true \
+    --set guiIntegration.config.signIn.openshift.oauthProxyImage=registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:v4.18 \
+    --api-versions route.openshift.io/v1/Route
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"guiIntegration.config.signIn.openshift needs guiIntegration.route.enabled"* ]]
+}
+
+@test "gui: OpenShift sign-in cannot go through an Ingress" {
+  run helm_ske_operator --set guiIntegration.enabled=true \
+    --set guiIntegration.route.enabled=true \
+    --set guiIntegration.ingress.enabled=true --set guiIntegration.ingress.host=gui.example.com \
+    --set guiIntegration.config.signIn.openshift.oauthProxyImage=registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:v4.18 \
+    --api-versions route.openshift.io/v1/Route
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"guiIntegration.config.signIn.openshift cannot be used with guiIntegration.ingress"* ]]
 }
