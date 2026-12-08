@@ -302,7 +302,7 @@ subjects:
 ---
 apiVersion: v1
 data:
-  PIPELINE_ADAPTER_IMG: syntasso-community.docker.reo.dev/syntasso/kratix-platform@sha256:0725fa2bdfa346222b06bb7f4c9ec804789aba396cdea3d225dd4f21955558aa
+  PIPELINE_ADAPTER_IMG: syntasso-community.docker.reo.dev/syntasso/kratix-platform@sha256:8155df3331e30f92a9ed29fdfb9483865da6f2bf08b0fc51400c2ef2d6bf8bad
 kind: ConfigMap
 metadata:
   labels:
