@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.38.0](https://github.com/syntasso/helm-charts/compare/ske-gui-0.37.0...ske-gui-v0.38.0) (2026-12-08)
+
+
+### Features
+
+* **ske-gui:** update appVersion (autorelease) ([bea4636](https://github.com/syntasso/helm-charts/commit/bea4636c185b51c1d896fabd87c097eb9b877f90))
+
 ## [0.37.0](https://github.com/syntasso/helm-charts/compare/ske-gui-0.36.0...ske-gui-v0.37.0) (2026-12-02)
 
 
