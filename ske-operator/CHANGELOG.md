@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.139.0](https://github.com/syntasso/helm-charts/compare/ske-operator-0.138.0...ske-operator-v0.139.0) (2026-12-08)
+
+
+### Features
+
+* **ske-operator:** the GUI Route reencrypts to oauth-proxy when OpenShift sign-in is set ([#350](https://github.com/syntasso/helm-charts/issues/350)) ([e3955b5](https://github.com/syntasso/helm-charts/commit/e3955b51e3cedf46552429c214f966dc002c5057))
+* **ske-operator:** update ske-portal-controller version (autorelease) ([22f0814](https://github.com/syntasso/helm-charts/commit/22f0814f521276b81f6239a3d5b2300e4285bd23))
+
 ## [0.138.0](https://github.com/syntasso/helm-charts/compare/ske-operator-0.137.0...ske-operator-v0.138.0) (2026-12-07)
 
 
