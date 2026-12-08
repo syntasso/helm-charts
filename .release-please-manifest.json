@@ -1,6 +1,6 @@
 {
   "backstage-controller": "0.6.0",
-  "ske-gui": "0.37.0",
+  "ske-gui": "0.38.0",
   "k8s-health-agent": "0.44.0",
   "ske-mcp-server": "1.2.0",
   "ske-operator": "0.138.0"
