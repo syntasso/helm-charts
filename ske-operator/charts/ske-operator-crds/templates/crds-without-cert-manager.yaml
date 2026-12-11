@@ -18,7 +18,7 @@ metadata:
 {{- if or (not .Values.global.skeDeployment) (eq (default false .Values.global.skeDeployment.deleteOnUninstall) false) }}
     helm.sh/resource-policy: keep
 {{- end }}
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   name: kratixes.platform.syntasso.io
 spec:
   conversion:
@@ -6554,7 +6554,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   name: skeintegrations.platform.syntasso.io
 spec:
   group: platform.syntasso.io
@@ -9561,65 +9561,10 @@ spec:
                 gui:
                   description: 'gui configures the SKE GUI, for type: gui. An unset field keeps the GUI''s default.'
                   properties:
-                    adminSignIn:
-                      description: |-
-                        adminSignIn decides whether the admin can sign in with the password in Secret ske-gui-server-admin.
-                        Turning it off needs oidc, or nobody can sign in. Defaults to true.
-                      type: boolean
-                    oidc:
-                      description: |-
-                        oidc turns on sign-in through your identity provider (OpenID Connect).
-                        The GUI then acts as each person, with their own Kubernetes permissions.
-                        The client secret is read from Secret ske-gui-server-oidc, key client-secret, in kratix-platform-system.
-                        Anyone who can edit this field chooses who the GUI trusts to say who people are, so restrict it like cluster-admin.
-                      properties:
-                        clientID:
-                          description: clientID is the GUI's client ID at the identity provider.
-                          type: string
-                        groupsClaim:
-                          description: groupsClaim is the token claim that lists the person's groups. Defaults to "groups".
-                          type: string
-                        groupsPrefix:
-                          description: |-
-                            groupsPrefix is put in front of each group name, such as "oidc:". Use "-" for no prefix.
-                            Match the cluster's own OIDC settings so existing RoleBindings apply.
-                          type: string
-                        issuerURL:
-                          description: issuerURL is the identity provider's issuer, such as https://login.example.com.
-                          type: string
-                        refreshInterval:
-                          description: |-
-                            refreshInterval is how often the GUI asks the identity provider for each person's current groups, such as "5m".
-                            It only has an effect when scopes include offline_access. "0s" never asks. Defaults to 5m.
-                          type: string
-                        scopes:
-                          description: |-
-                            scopes are the scopes the GUI asks the identity provider for. Defaults to openid, profile, email and groups.
-                            Add offline_access so group changes at the identity provider reach the GUI within minutes.
-                          items:
-                            type: string
-                          type: array
-                        sessionLifetime:
-                          description: sessionLifetime is how long a sign-in lasts, such as "8h". Must be more than 0. Defaults to 8h.
-                          type: string
-                        usernameClaim:
-                          description: usernameClaim is the token claim that names the person. Defaults to "sub".
-                          type: string
-                        usernamePrefix:
-                          description: |-
-                            usernamePrefix is put in front of each username, such as "oidc:". Use "-" for no prefix.
-                            Unset, it is the issuer URL followed by "#", or no prefix when usernameClaim is email, as for the Kubernetes API server.
-                            Match the cluster's own OIDC settings so existing RoleBindings apply.
-                          type: string
-                      required:
-                        - clientID
-                        - groupsPrefix
-                        - issuerURL
-                      type: object
                     publicURL:
                       description: |-
                         publicURL is the address people open the GUI at: scheme and host only, such as https://gui.example.com,
-                        with no path or trailing slash. Required with oidc, because the identity provider sends people back to it.
+                        with no path or trailing slash. Required with signIn.oidc, because the identity provider sends people back to it.
                       type: string
                     rbacSpotChecks:
                       description: |-
@@ -9630,6 +9575,82 @@ spec:
                     refresh:
                       description: refresh is how often the GUI rebuilds what it shows from the cluster, such as "2s". Must be more than 0. Defaults to 2s.
                       type: string
+                    signIn:
+                      description: signIn decides how people sign in to the GUI.
+                      properties:
+                        admin:
+                          description: |-
+                            admin decides whether the admin can sign in with the password in Secret ske-gui-server-admin.
+                            Turning it off needs oidc, or nobody can sign in. Defaults to true.
+                          type: boolean
+                        oidc:
+                          description: |-
+                            oidc turns on sign-in through your identity provider (OpenID Connect).
+                            The GUI then acts as each person, with their own Kubernetes permissions.
+                            The client secret is read from Secret ske-gui-server-oidc, key client-secret, in kratix-platform-system.
+                            Anyone who can edit this field chooses who the GUI trusts to say who people are, so restrict it like cluster-admin.
+                          properties:
+                            clientID:
+                              description: clientID is the GUI's client ID at the identity provider.
+                              type: string
+                            groupsClaim:
+                              description: groupsClaim is the token claim that lists the person's groups. Defaults to "groups".
+                              type: string
+                            groupsPrefix:
+                              description: |-
+                                groupsPrefix is put in front of each group name, such as "oidc:". Use "-" for no prefix.
+                                Match the cluster's own OIDC settings so existing RoleBindings apply.
+                              type: string
+                            issuerURL:
+                              description: issuerURL is the identity provider's issuer, such as https://login.example.com.
+                              type: string
+                            refreshInterval:
+                              description: |-
+                                refreshInterval is how often the GUI asks the identity provider for each person's current groups, such as "5m".
+                                It only has an effect when scopes include offline_access. "0s" never asks. Defaults to 5m.
+                              type: string
+                            scopes:
+                              description: |-
+                                scopes are the scopes the GUI asks the identity provider for. Defaults to openid, profile, email and groups.
+                                Add offline_access so group changes at the identity provider reach the GUI within minutes.
+                              items:
+                                type: string
+                              type: array
+                            sessionLifetime:
+                              description: sessionLifetime is how long a sign-in lasts, such as "8h". Must be more than 0. Defaults to 8h.
+                              type: string
+                            usernameClaim:
+                              description: usernameClaim is the token claim that names the person. Defaults to "sub".
+                              type: string
+                            usernamePrefix:
+                              description: |-
+                                usernamePrefix is put in front of each username, such as "oidc:". Use "-" for no prefix.
+                                Unset, it is the issuer URL followed by "#", or no prefix when usernameClaim is email, as for the Kubernetes API server.
+                                Match the cluster's own OIDC settings so existing RoleBindings apply.
+                              type: string
+                          required:
+                            - clientID
+                            - groupsPrefix
+                            - issuerURL
+                          type: object
+                        openshift:
+                          description: |-
+                            openshift puts OpenShift's own login in front of the GUI: an oauth-proxy container in the GUI's pod
+                            sends people to OpenShift's login page. Needs OpenShift, and cannot be set with oidc.
+                          properties:
+                            oauthProxyImage:
+                              description: |-
+                                oauthProxyImage is the oauth-proxy image that runs next to the GUI,
+                                such as registry.redhat.io/openshift4/ose-oauth-proxy-rhel9:v4.18. Use the tag that matches your OpenShift version.
+                              minLength: 1
+                              type: string
+                          required:
+                            - oauthProxyImage
+                          type: object
+                      type: object
+                      x-kubernetes-validations:
+                        - message: signIn.oidc and signIn.openshift cannot both be set
+                          rule: '!(has(self.oidc) && has(self.openshift))'
                   type: object
                 portals:
                   description: 'Portals declares the portal connections this integration exposes, for type: portal-controller.'
