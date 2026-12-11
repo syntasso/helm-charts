@@ -365,6 +365,10 @@ jobs:
           fi
 
           git add .
+          if git diff --cached --quiet; then
+            echo "::notice::${CHART_NAME} already has this version; nothing to commit"
+            exit 0
+          fi
 
           message="feat(${CHART_NAME}): update appVersion"
           if [ -n "${{ inputs.update_component }}" ] && [ "${CHART_NAME}" = "ske-operator" ] && [ "${{ inputs.update_component }}" = "backstage-controller" ]; then
