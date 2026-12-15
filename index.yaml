@@ -874,6 +874,18 @@ entries:
   ske-gui:
   - apiVersion: v2
     appVersion: v0.17.14
+    created: "2026-12-15T12:09:52.704112516Z"
+    deprecated: true
+    description: 'Deprecated: use the headlamp-gui chart for the Headlamp-based SKE
+      GUI. The new SKE GUI installs through the ske-operator chart (guiIntegration).'
+    digest: 3910b7d88a7203cd8b979931c740d31eb1f809bdfec35a38fd3e386383668402
+    name: ske-gui
+    type: application
+    urls:
+    - https://github.com/syntasso/helm-charts/releases/download/ske-gui-0.39.0/ske-gui-0.39.0.tgz
+    version: 0.39.0
+  - apiVersion: v2
+    appVersion: v0.17.14
     created: "2026-12-08T12:25:59.905687129Z"
     description: Syntasso SKE GUI Helm chart
     digest: 98020332ac38ae35c47f0be61af2adf9fa42a63eff4a2c07aaa82b72deb1d1c5
@@ -3254,4 +3266,4 @@ entries:
     urls:
     - https://github.com/syntasso/helm-charts/releases/download/ske-operator-0.8.0/ske-operator-0.8.0.tgz
     version: 0.8.0
-generated: "2026-12-15T09:41:59.045409765Z"
+generated: "2026-12-15T12:09:52.704469945Z"
