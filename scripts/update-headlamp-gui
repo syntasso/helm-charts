@@ -5,7 +5,7 @@ set -euxo pipefail
 function main(){
   root=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )/.." &> /dev/null && pwd )
 
-  ske_gui_dir=$root/ske-gui
+  ske_gui_dir=$root/headlamp-gui
   mkdir -p ${ske_gui_dir}/files
 
   MANIFEST_NAME="ske-gui.yaml"
@@ -24,8 +24,8 @@ function main(){
 
   export latest_version
 
-  yq -i '.appVersion = strenv(latest_version)' ske-gui/Chart.yaml
-  yq -i '.imageRegistry.imageVersion = strenv(latest_version)' ske-gui/values.yaml
+  yq -i '.appVersion = strenv(latest_version)' headlamp-gui/Chart.yaml
+  yq -i '.imageRegistry.imageVersion = strenv(latest_version)' headlamp-gui/values.yaml
 }
 
 main

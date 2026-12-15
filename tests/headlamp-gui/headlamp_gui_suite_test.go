@@ -1,4 +1,4 @@
-package ske_gui_test
+package headlamp_gui_test
 
 import (
 	"testing"
@@ -7,7 +7,7 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-func TestSkeGui(t *testing.T) {
+func TestHeadlampGui(t *testing.T) {
 	RegisterFailHandler(Fail)
-	RunSpecs(t, "SkeGui Suite")
+	RunSpecs(t, "HeadlampGui Suite")
 }
