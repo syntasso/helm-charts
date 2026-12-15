@@ -12,7 +12,6 @@ on:
       - scripts/test-charts.sh
       - scripts/generate-templates-and-crds
       - ske-operator/**
-      - ske-gui/**
       - headlamp-gui/**
       - backstage-controller/**
       - k8s-health-agent/**
@@ -237,8 +236,6 @@ jobs:
               - 'ske-operator/**'
               - 'tests/**'
               - '!tests/ske-mcp-server/**'
-            ske-gui:
-              - 'ske-gui/**'
             headlamp-gui:
               - 'headlamp-gui/**'
             kratix:
@@ -253,7 +250,6 @@ jobs:
       - name: Set chart change flags
         run: |
           echo "SKE_OPERATOR_CHANGED=${{ steps.changes.outputs.ske-operator }}" >> $GITHUB_ENV
-          echo "SKE_GUI_CHANGED=${{ steps.changes.outputs.ske-gui }}" >> $GITHUB_ENV
           echo "HEADLAMP_GUI_CHANGED=${{ steps.changes.outputs.headlamp-gui }}" >> $GITHUB_ENV
           echo "KRATIX_CHANGED=${{ steps.changes.outputs.kratix }}" >> $GITHUB_ENV
           echo "BACKSTAGE_CONTROLLER_CHANGED=${{ steps.changes.outputs.backstage-controller }}" >> $GITHUB_ENV
@@ -307,7 +303,6 @@ jobs:
 
             declare -A chart_mappings=(
               ["SKE_OPERATOR_CHANGED"]="ske-operator"
-              ["SKE_GUI_CHANGED"]="ske-gui"
               ["HEADLAMP_GUI_CHANGED"]="headlamp-gui"
               ["KRATIX_CHANGED"]="kratix"
               ["BACKSTAGE_CONTROLLER_CHANGED"]="backstage-controller"
