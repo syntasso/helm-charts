@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.0](https://github.com/syntasso/helm-charts/compare/ske-gui-0.38.0...ske-gui-v0.39.0) (2026-12-15)
+
+
+### Features
+
+* **headlamp-gui:** publish the Headlamp GUI chart as headlamp-gui and deprecate ske-gui ([9d84e31](https://github.com/syntasso/helm-charts/commit/9d84e315ad586364d285f772570727a918d799db))
+* **ske-gui:** deprecate the chart in favour of headlamp-gui ([8f9406a](https://github.com/syntasso/helm-charts/commit/8f9406aa466546b6940ac4f72442d0d1d672e880))
+
 ## [0.38.0](https://github.com/syntasso/helm-charts/compare/ske-gui-0.37.0...ske-gui-v0.38.0) (2026-12-08)
 
 
