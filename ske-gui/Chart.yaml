@@ -1,7 +1,9 @@
 apiVersion: v2
 name: ske-gui
-description: 'Deprecated: use the headlamp-gui chart for the Headlamp-based SKE GUI. The new SKE GUI installs through the ske-operator chart (guiIntegration).'
+description: 'Deprecated: use the headlamp-gui chart for the Headlamp-based SKE
+  GUI. The new SKE GUI installs through the ske-operator chart
+  (guiIntegration).'
 type: application
-version: 0.38.0
+version: 0.39.0
 appVersion: "v0.17.14"
 deprecated: true
