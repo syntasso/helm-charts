@@ -13,6 +13,7 @@ on:
       - scripts/generate-templates-and-crds
       - ske-operator/**
       - ske-gui/**
+      - headlamp-gui/**
       - backstage-controller/**
       - k8s-health-agent/**
       - ske-mcp-server/**
@@ -26,7 +27,7 @@ on:
         type: choice
         options:
           - ske-operator
-          - ske-gui
+          - headlamp-gui
           - backstage-controller
           - k8s-health-agent
           - ske-mcp-server
@@ -150,10 +151,10 @@ jobs:
         with:
           filters: |
             chart-tests:
-              - 'ske-gui/**'
+              - 'headlamp-gui/**'
               - 'tests/chart-tests.bats'
               - 'scripts/test-charts.sh'
-              - 'scripts/update-ske-gui'
+              - 'scripts/update-headlamp-gui'
               - 'scripts/generate-templates-and-crds'
             ske-operator-chart-tests:
               - 'ske-operator/**'
@@ -172,7 +173,7 @@ jobs:
         uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e # 4.1.0
 
       - name: Run chart tests
-        if: ${{ steps.chart-test-changes.outputs.chart-tests == 'true' || (github.event_name == 'workflow_dispatch' && inputs.helm_chart_name == 'ske-gui') }}
+        if: ${{ steps.chart-test-changes.outputs.chart-tests == 'true' || (github.event_name == 'workflow_dispatch' && inputs.helm_chart_name == 'headlamp-gui') }}
         shell: bash
         env:
           BATS_LIB_PATH: ${{ steps.setup-bats.outputs.lib-path }}
@@ -238,6 +239,8 @@ jobs:
               - '!tests/ske-mcp-server/**'
             ske-gui:
               - 'ske-gui/**'
+            headlamp-gui:
+              - 'headlamp-gui/**'
             kratix:
               - 'kratix/**'
             backstage-controller:
@@ -251,6 +254,7 @@ jobs:
         run: |
           echo "SKE_OPERATOR_CHANGED=${{ steps.changes.outputs.ske-operator }}" >> $GITHUB_ENV
           echo "SKE_GUI_CHANGED=${{ steps.changes.outputs.ske-gui }}" >> $GITHUB_ENV
+          echo "HEADLAMP_GUI_CHANGED=${{ steps.changes.outputs.headlamp-gui }}" >> $GITHUB_ENV
           echo "KRATIX_CHANGED=${{ steps.changes.outputs.kratix }}" >> $GITHUB_ENV
           echo "BACKSTAGE_CONTROLLER_CHANGED=${{ steps.changes.outputs.backstage-controller }}" >> $GITHUB_ENV
           echo "K8S_HEALTH_AGENT_CHANGED=${{ steps.changes.outputs.k8s-health-agent }}" >> $GITHUB_ENV
@@ -304,6 +308,7 @@ jobs:
             declare -A chart_mappings=(
               ["SKE_OPERATOR_CHANGED"]="ske-operator"
               ["SKE_GUI_CHANGED"]="ske-gui"
+              ["HEADLAMP_GUI_CHANGED"]="headlamp-gui"
               ["KRATIX_CHANGED"]="kratix"
               ["BACKSTAGE_CONTROLLER_CHANGED"]="backstage-controller"
               ["K8S_HEALTH_AGENT_CHANGED"]="k8s-health-agent"

@@ -1,4 +1,4 @@
-package ske_gui_test
+package headlamp_gui_test
 
 import (
 	"fmt"
@@ -15,14 +15,14 @@ import (
 var timeout = time.Second * 100
 var interval = time.Second
 
-var _ = Describe("ske-gui helm chart", func() {
+var _ = Describe("headlamp-gui helm chart", func() {
 	When("an oidc config is provided", func() {
 		It("templates the oidc configuration options in the deployment", func() {
 			By("configuring the expected environment variables in the deployment")
 			template, _ := run(
-				"helm", "template", "ske-gui", "../../ske-gui/",
+				"helm", "template", "headlamp-gui", "../../headlamp-gui/",
 				"-s=templates/deployment.yaml",
-				"-f=../assets/ske-gui-values-with-oidc.yaml",
+				"-f=../assets/headlamp-gui-values-with-oidc.yaml",
 				"--set-string=oidc.validatorClientID=validator-client",
 				"--set-string=oidc.validatorIssuerURL=https://validator.issuer.org",
 				"--set-string=oidc.usePKCE=true",
@@ -41,9 +41,9 @@ var _ = Describe("ske-gui helm chart", func() {
 
 			By("configuring the expected fields in the secret")
 			template, _ = run(
-				"helm", "template", "ske-gui", "../../ske-gui/",
+				"helm", "template", "headlamp-gui", "../../headlamp-gui/",
 				"-s=templates/oidc-secret.yaml",
-				"-f=../assets/ske-gui-values-with-oidc.yaml",
+				"-f=../assets/headlamp-gui-values-with-oidc.yaml",
 				"--set-string=oidc.validatorClientID=validator-client",
 				"--set-string=oidc.validatorIssuerURL=https://validator.issuer.org",
 				"--set-string=oidc.usePKCE=true",
@@ -59,9 +59,9 @@ var _ = Describe("ske-gui helm chart", func() {
 
 		When("a secretRef is provided", func() {
 			It("references the secretRef in the deployment and does not template a secret", func() {
-				template, _ := run("helm", "template", "ske-gui", "../../ske-gui/", "-f=../assets/ske-gui-values-with-oidc.yaml", "--set-string=oidc.secretRef.name=my-secret", "--set-string=oidc.secretRef.key=clientSecret")
+				template, _ := run("helm", "template", "headlamp-gui", "../../headlamp-gui/", "-f=../assets/headlamp-gui-values-with-oidc.yaml", "--set-string=oidc.secretRef.name=my-secret", "--set-string=oidc.secretRef.key=clientSecret")
 				Expect(template).To(ContainSubstring("name: OIDC_CLIENT_SECRET\n              valueFrom:\n                secretKeyRef:\n                  name: \"my-secret\"\n                  key: \"clientSecret\""))
-				Expect(template).ToNot(ContainSubstring("# Source: ske-gui/templates/oidc-secret.yaml"))
+				Expect(template).ToNot(ContainSubstring("# Source: headlamp-gui/templates/oidc-secret.yaml"))
 			})
 		})
 	})
@@ -69,9 +69,9 @@ var _ = Describe("ske-gui helm chart", func() {
 	When("inCluster mode is enabled", func() {
 		It("renders oidc args and keeps inline boolean values literal", func() {
 			template, _ := run(
-				"helm", "template", "ske-gui", "../../ske-gui/",
+				"helm", "template", "headlamp-gui", "../../headlamp-gui/",
 				"-s=templates/deployment.yaml",
-				"-f=../assets/ske-gui-values-with-oidc.yaml",
+				"-f=../assets/headlamp-gui-values-with-oidc.yaml",
 				"--set=inCluster=true",
 				"--set-string=oidc.validatorClientID=validator-client",
 				"--set-string=oidc.validatorIssuerURL=https://validator.issuer.org",
@@ -92,9 +92,9 @@ var _ = Describe("ske-gui helm chart", func() {
 
 		It("does not add the validator and user info args when validatorClientID, validatorIssuerURL, and meUserInfoURL are not set", func() {
 			template, _ := run(
-				"helm", "template", "ske-gui", "../../ske-gui/",
+				"helm", "template", "headlamp-gui", "../../headlamp-gui/",
 				"-s=templates/deployment.yaml",
-				"-f=../assets/ske-gui-values-with-oidc.yaml",
+				"-f=../assets/headlamp-gui-values-with-oidc.yaml",
 				"--set=inCluster=true",
 			)
 
@@ -105,9 +105,9 @@ var _ = Describe("ske-gui helm chart", func() {
 
 		It("adds the validator issuer arg when OIDC_VALIDATOR_ISSUER_URL is set in env with valueFrom", func() {
 			template, _ := run(
-				"helm", "template", "ske-gui", "../../ske-gui/",
+				"helm", "template", "headlamp-gui", "../../headlamp-gui/",
 				"-s=templates/deployment.yaml",
-				"-f=../assets/ske-gui-values-with-oidc.yaml",
+				"-f=../assets/headlamp-gui-values-with-oidc.yaml",
 				"--set=inCluster=true",
 				"--set=env[0].name=OIDC_VALIDATOR_ISSUER_URL",
 				"--set=env[0].valueFrom.secretKeyRef.name=oidc",
@@ -121,9 +121,9 @@ var _ = Describe("ske-gui helm chart", func() {
 	When("extraArgs are specified", func() {
 		It("adds the additional args to the Headlamp command in teh deployment", func() {
 			template, _ := run(
-				"helm", "template", "ske-gui", "../../ske-gui/",
+				"helm", "template", "headlamp-gui", "../../headlamp-gui/",
 				"-s=templates/deployment.yaml",
-				"-f=../assets/ske-gui-values.yaml",
+				"-f=../assets/headlamp-gui-values.yaml",
 				"--set=extraArgs={--oidc-ca-file=/etc/oidc/ca.crt,--another-arg}",
 			)
 			Expect(template).To(ContainSubstring("--oidc-ca-file=/etc/oidc/ca.crt"))
@@ -134,9 +134,9 @@ var _ = Describe("ske-gui helm chart", func() {
 	When("additional volumes are specified", func() {
 		It("templates the oidc configuration options in the deployment", func() {
 			template, _ := run(
-				"helm", "template", "ske-gui", "../../ske-gui/",
+				"helm", "template", "headlamp-gui", "../../headlamp-gui/",
 				"-s=templates/deployment.yaml",
-				"-f=../assets/ske-gui-values.yaml",
+				"-f=../assets/headlamp-gui-values.yaml",
 				"--set=volumes[0].name=oidc-ca",
 				"--set=volumes[0].configMap.name=headlamp-oidc-ca",
 				"--set=volumes[1].name=more-config",
@@ -150,9 +150,9 @@ var _ = Describe("ske-gui helm chart", func() {
 	When("additional volumeMounts are specified", func() {
 		It("templates the oidc configuration options in the deployment", func() {
 			template, _ := run(
-				"helm", "template", "ske-gui", "../../ske-gui/",
+				"helm", "template", "headlamp-gui", "../../headlamp-gui/",
 				"-s=templates/deployment.yaml",
-				"-f=../assets/ske-gui-values.yaml",
+				"-f=../assets/headlamp-gui-values.yaml",
 				"--set=volumes[0].name=oidc-ca",
 				"--set=volumes[0].mountPath=/etc/oidc",
 				"--set=volumes[0].readOnly=true",

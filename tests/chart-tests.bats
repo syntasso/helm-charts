@@ -10,18 +10,26 @@ setup_file() {
   command -v yq >/dev/null || { echo "yq not found"; exit 1; }
 }
 
-# --- ske-gui ---
+# --- headlamp-gui ---
 
-@test "ske-gui OIDC with secretRef: does not create a secret" {
-  run helm template test "$REPO_ROOT/ske-gui" \
+@test "headlamp-gui keeps the ske-gui chart's selector labels, so an existing ske-gui install can upgrade to it" {
+  run helm template test "$REPO_ROOT/headlamp-gui"
+  [ "$status" -eq 0 ]
+  local deployment=$(echo "$output" | yq 'select(.kind == "Deployment")')
+  [[ $(echo "$deployment" | yq '.spec.selector.matchLabels."app.kubernetes.io/name"') == "ske-gui" ]]
+  [[ $(echo "$output" | yq 'select(.kind == "Service") | .spec.selector."app.kubernetes.io/name"') == "ske-gui" ]]
+}
+
+@test "headlamp-gui OIDC with secretRef: does not create a secret" {
+  run helm template test "$REPO_ROOT/headlamp-gui" \
     --set oidc.issuerUrl=https://example.com \
     --set oidc.clientId=client \
     --set oidc.secretRef.name=custom-secret
   [[ "$output" != *"kind: Secret"* ]]
 }
 
-@test "ske-gui OIDC with secretRef: deployment references given secret" {
-  run helm template test "$REPO_ROOT/ske-gui" \
+@test "headlamp-gui OIDC with secretRef: deployment references given secret" {
+  run helm template test "$REPO_ROOT/headlamp-gui" \
     --set oidc.issuerUrl=https://example.com \
     --set oidc.clientId=client \
     --set oidc.secretRef.name=custom-secret-name \
@@ -32,8 +40,8 @@ setup_file() {
   [[ $(echo "$deployment" | yq '.valueFrom.secretKeyRef.key') == "custom-secret-key" ]]
 }
 
-@test "ske-gui OIDC with inline clientSecret: headlamp-oidc-secret is created" {
-  run helm template test "$REPO_ROOT/ske-gui" \
+@test "headlamp-gui OIDC with inline clientSecret: headlamp-oidc-secret is created" {
+  run helm template test "$REPO_ROOT/headlamp-gui" \
     --set oidc.issuerUrl=https://example.com \
     --set oidc.clientId=client \
     --set oidc.clientSecret=superSecret
@@ -128,13 +136,13 @@ cr_from_configmap() {
   done
 }
 
-# --- scripts/update-ske-gui ---
+# --- scripts/update-headlamp-gui ---
 
-setup_update_ske_gui() {
+setup_update_headlamp_gui() {
   workdir="$(mktemp -d)"
   mkdir -p "$workdir/scripts" "$workdir/bin"
-  cp "$REPO_ROOT/scripts/update-ske-gui" "$workdir/scripts/"
-  cp -r "$REPO_ROOT/ske-gui" "$workdir/ske-gui"
+  cp "$REPO_ROOT/scripts/update-headlamp-gui" "$workdir/scripts/"
+  cp -r "$REPO_ROOT/headlamp-gui" "$workdir/headlamp-gui"
   cat > "$workdir/bin/gh" <<EOF2
 #!/usr/bin/env bash
 printf '%s\n' $1
@@ -142,32 +150,32 @@ EOF2
   chmod +x "$workdir/bin/gh"
 }
 
-run_update_ske_gui() {
-  (cd "$workdir" && PATH="$workdir/bin:$PATH" ./scripts/update-ske-gui)
+run_update_headlamp_gui() {
+  (cd "$workdir" && PATH="$workdir/bin:$PATH" ./scripts/update-headlamp-gui)
 }
 
-@test "update-ske-gui: a Headlamp patch tagged headlamp-ske reaches the Headlamp chart" {
-  setup_update_ske_gui "headlamp-ske-v0.17.14 ske-gui-v1.0.0 ske-gui-v0.17.13"
-  run run_update_ske_gui
+@test "update-headlamp-gui: a Headlamp patch tagged headlamp-ske reaches the Headlamp chart" {
+  setup_update_headlamp_gui "headlamp-ske-v0.17.14 ske-gui-v1.0.0 ske-gui-v0.17.13"
+  run run_update_headlamp_gui
   [ "$status" -eq 0 ]
-  [[ $(yq '.appVersion' "$workdir/ske-gui/Chart.yaml") == "v0.17.14" ]]
-  [[ $(yq '.imageRegistry.imageVersion' "$workdir/ske-gui/values.yaml") == "v0.17.14" ]]
+  [[ $(yq '.appVersion' "$workdir/headlamp-gui/Chart.yaml") == "v0.17.14" ]]
+  [[ $(yq '.imageRegistry.imageVersion' "$workdir/headlamp-gui/values.yaml") == "v0.17.14" ]]
 }
 
-@test "update-ske-gui: takes the highest 0.x version, whatever its tag name or listing order" {
-  setup_update_ske_gui "ske-gui-v0.17.13 headlamp-ske-v0.17.9 ske-gui-v0.9.0"
-  run run_update_ske_gui
+@test "update-headlamp-gui: takes the highest 0.x version, whatever its tag name or listing order" {
+  setup_update_headlamp_gui "ske-gui-v0.17.13 headlamp-ske-v0.17.9 ske-gui-v0.9.0"
+  run run_update_headlamp_gui
   [ "$status" -eq 0 ]
-  [[ $(yq '.appVersion' "$workdir/ske-gui/Chart.yaml") == "v0.17.13" ]]
+  [[ $(yq '.appVersion' "$workdir/headlamp-gui/Chart.yaml") == "v0.17.13" ]]
 }
 
-@test "update-ske-gui: a new SKE GUI release leaves the Headlamp chart alone" {
-  setup_update_ske_gui "ske-gui-v1.0.0"
-  before="$(yq '.appVersion' "$REPO_ROOT/ske-gui/Chart.yaml")"
-  run run_update_ske_gui
+@test "update-headlamp-gui: a new SKE GUI release leaves the Headlamp chart alone" {
+  setup_update_headlamp_gui "ske-gui-v1.0.0"
+  before="$(yq '.appVersion' "$REPO_ROOT/headlamp-gui/Chart.yaml")"
+  run run_update_headlamp_gui
   [ "$status" -ne 0 ]
   [[ "$output" == *"No release found for ske gui"* ]]
-  [[ $(yq '.appVersion' "$workdir/ske-gui/Chart.yaml") == "$before" ]]
+  [[ $(yq '.appVersion' "$workdir/headlamp-gui/Chart.yaml") == "$before" ]]
 }
 
 # --- scripts/generate-templates-and-crds ---
