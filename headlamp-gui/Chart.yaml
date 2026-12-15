@@ -1,6 +1,7 @@
 apiVersion: v2
 name: headlamp-gui
-description: SKE GUI based on Headlamp. The new SKE GUI installs through the ske-operator chart (guiIntegration).
+description: SKE GUI based on Headlamp. The new SKE GUI installs through the
+  ske-operator chart (guiIntegration).
 type: application
-version: 0.38.0
+version: 0.39.0
 appVersion: "v0.17.14"
