@@ -9594,25 +9594,44 @@ spec:
                               description: clientID is the GUI's client ID at the identity provider.
                               type: string
                             groupsClaim:
-                              description: groupsClaim is the token claim that lists the person's groups. Defaults to "groups".
+                              description: groupsClaim is the token claim that lists the person's groups. Defaults to "groups". Not with mode passthrough.
                               type: string
                             groupsPrefix:
                               description: |-
                                 groupsPrefix is put in front of each group name, such as "oidc:". Use "-" for no prefix.
-                                Match the cluster's own OIDC settings so existing RoleBindings apply.
+                                Match the cluster's own OIDC settings so existing RoleBindings apply. Required unless mode is passthrough.
+                              type: string
+                            issuerCAConfigMap:
+                              description: |-
+                                issuerCAConfigMap names a ConfigMap in kratix-platform-system whose key ca.crt holds the PEM certificate authority
+                                the GUI trusts for the identity provider, for one with a private certificate authority.
+                              maxLength: 253
+                              pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
                               type: string
                             issuerURL:
                               description: issuerURL is the identity provider's issuer, such as https://login.example.com.
                               type: string
+                            mode:
+                              description: |-
+                                mode is how the GUI acts as each person. "impersonate" names them from their ID token and impersonates them,
+                                which needs the GUI to hold the impersonate permission. "passthrough" sends their own ID token to Kubernetes,
+                                which must already trust the identity provider and accept clientID as the token's audience;
+                                Kubernetes then names them, and the GUI holds no impersonate permission. Defaults to impersonate.
+                              enum:
+                                - impersonate
+                                - passthrough
+                              type: string
                             refreshInterval:
                               description: |-
                                 refreshInterval is how often the GUI asks the identity provider for each person's current groups, such as "5m".
-                                It only has an effect when scopes include offline_access. "0s" never asks. Defaults to 5m.
+                                It only has an effect when scopes include offline_access. "0s" never asks, and is refused with mode passthrough.
+                                With mode passthrough the GUI also asks before each ID token expires. Defaults to 5m.
                               type: string
                             scopes:
                               description: |-
-                                scopes are the scopes the GUI asks the identity provider for. Defaults to openid, profile, email and groups.
-                                Add offline_access so group changes at the identity provider reach the GUI within minutes.
+                                scopes are the scopes the GUI asks the identity provider for. Defaults to openid, profile, email and groups,
+                                and offline_access too with mode passthrough. Add offline_access so group changes at the identity provider
+                                reach the GUI within minutes. With mode passthrough it is required, to renew each person's ID token.
                               items:
                                 type: string
                               type: array
@@ -9620,19 +9639,21 @@ spec:
                               description: sessionLifetime is how long a sign-in lasts, such as "8h". Must be more than 0. Defaults to 8h.
                               type: string
                             usernameClaim:
-                              description: usernameClaim is the token claim that names the person. Defaults to "sub".
+                              description: usernameClaim is the token claim that names the person. Defaults to "sub". Not with mode passthrough.
                               type: string
                             usernamePrefix:
                               description: |-
-                                usernamePrefix is put in front of each username, such as "oidc:". Use "-" for no prefix.
+                                usernamePrefix is put in front of each username, such as "oidc:". Use "-" for no prefix. Not with mode passthrough.
                                 Unset, it is the issuer URL followed by "#", or no prefix when usernameClaim is email, as for the Kubernetes API server.
                                 Match the cluster's own OIDC settings so existing RoleBindings apply.
                               type: string
                           required:
                             - clientID
-                            - groupsPrefix
                             - issuerURL
                           type: object
+                          x-kubernetes-validations:
+                            - message: signIn.oidc.groupsPrefix is required unless mode is passthrough; use "-" for no prefix
+                              rule: (has(self.mode) && self.mode == 'passthrough') || has(self.groupsPrefix)
                         openshift:
                           description: |-
                             openshift puts OpenShift's own login in front of the GUI: an oauth-proxy container in the GUI's pod
