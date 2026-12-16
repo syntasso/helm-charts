@@ -21,10 +21,31 @@ data:
       portals:
 {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if and .deploymentConfig (hasKey .deploymentConfig "resources") }}
+      {{- $dc := .deploymentConfig }}
+      {{- if and $dc (hasKey $dc "resources") }}
       deploymentConfig:
         resources:
-{{- toYaml .deploymentConfig.resources | nindent 10 }}
+{{- toYaml $dc.resources | nindent 10 }}
+        {{- with $dc.nodeSelector }}
+        nodeSelector:
+{{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with $dc.tolerations }}
+        tolerations:
+{{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with $dc.affinity }}
+        affinity:
+{{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with $dc.volumes }}
+        volumes:
+{{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with $dc.volumeMounts }}
+        volumeMounts:
+{{- toYaml . | nindent 10 }}
+        {{- end }}
       {{- end }}
 {{- end }}
 {{- end }}

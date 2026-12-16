@@ -409,6 +409,35 @@ portalIntegration:
       requests:
         memory: "256Mi"
         cpu: "100m"
+    nodeSelector: {}
+    # nodeSelector:
+    #   kubernetes.io/os: linux
+    tolerations: []
+    # tolerations:
+    #   - key: "dedicated"
+    #     operator: "Equal"
+    #     value: "ske"
+    #     effect: "NoSchedule"
+    affinity: {}
+    # affinity:
+    #   nodeAffinity:
+    #     requiredDuringSchedulingIgnoredDuringExecution:
+    #       nodeSelectorTerms:
+    #         - matchExpressions:
+    #             - key: kubernetes.io/arch
+    #               operator: In
+    #               values:
+    #                 - amd64
+    volumes: []
+    # volumes:
+    #   - name: metrics-certs
+    #     secret:
+    #       secretName: portal-controller-metrics-tls
+    volumeMounts: []
+    # volumeMounts:
+    #   - mountPath: /tmp/k8s-metrics-server/serving-certs
+    #     name: metrics-certs
+    #     readOnly: true
   # Each entry is passed through verbatim as one SKEIntegration spec.portals[] item — see
   # ske-operator/docs/skeintegration-portal-controller.md in enterprise-kratix for the full
   # field reference (name, type, url, secretRef, config, adapterConfig). Freeform by design:
