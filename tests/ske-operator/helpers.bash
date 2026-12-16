@@ -26,3 +26,9 @@ ske_operator_config() {
 ske_deployment_config() {
   printf '%s\n' "$1" | yq 'select(.kind == "ConfigMap" and .metadata.name == "ske-deployment-config") | .data["ske-deployment"]'
 }
+
+# Extracts the portal-integration ConfigMap config as YAML from helm output.
+# Usage: config="$(portal_integration_config "$output")"
+portal_integration_config() {
+  printf '%s\n' "$1" | yq 'select(.kind == "ConfigMap" and .metadata.name == "portal-integration-config") | .data["portal-integration"]'
+}
