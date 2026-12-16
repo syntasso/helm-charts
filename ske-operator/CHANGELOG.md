@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.148.0](https://github.com/syntasso/helm-charts/compare/ske-operator-0.147.1...ske-operator-v0.148.0) (2026-12-16)
+
+
+### Features
+
+* **ske-operator:** update appVersion (autorelease) ([155a4d1](https://github.com/syntasso/helm-charts/commit/155a4d1386c722b8554a63d66a314372caabb3a1))
+* **ske-operator:** update ske-gui version (autorelease) ([2618b3d](https://github.com/syntasso/helm-charts/commit/2618b3d9eb4316b25db7becd0fe56383381fab84))
+
 ## [0.147.1](https://github.com/syntasso/helm-charts/compare/ske-operator-0.147.0...ske-operator-v0.147.1) (2026-12-16)
 
 
