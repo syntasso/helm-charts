@@ -1330,6 +1330,20 @@ entries:
   ske-operator:
   - apiVersion: v2
     appVersion: v0.39.0
+    created: "2026-12-16T09:46:42.926829164Z"
+    dependencies:
+    - name: ske-operator-crds
+      repository: ""
+      version: 0.142.0
+    description: A Helm Chart for deploying the SKE-Operator
+    digest: 9cff08fdf2ce10efe9f65afd0c8cef838ba1d9c62e34715ffabffff3f82c94fb
+    name: ske-operator
+    type: application
+    urls:
+    - https://github.com/syntasso/helm-charts/releases/download/ske-operator-0.147.0/ske-operator-0.147.0.tgz
+    version: 0.147.0
+  - apiVersion: v2
+    appVersion: v0.39.0
     created: "2026-12-15T16:39:21.342521298Z"
     dependencies:
     - name: ske-operator-crds
@@ -3292,4 +3306,4 @@ entries:
     urls:
     - https://github.com/syntasso/helm-charts/releases/download/ske-operator-0.8.0/ske-operator-0.8.0.tgz
     version: 0.8.0
-generated: "2026-12-15T16:39:21.342982815Z"
+generated: "2026-12-16T09:46:42.92754067Z"
