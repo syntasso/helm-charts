@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.147.1](https://github.com/syntasso/helm-charts/compare/ske-operator-0.147.0...ske-operator-v0.147.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **ske-operator:** pass portalIntegration volumes and scheduling settings through ([#378](https://github.com/syntasso/helm-charts/issues/378)) ([d42a321](https://github.com/syntasso/helm-charts/commit/d42a321d6cc42673302166944d7734b1c45e5ce7))
+
 ## [0.147.0](https://github.com/syntasso/helm-charts/compare/ske-operator-0.146.0...ske-operator-v0.147.0) (2026-12-16)
 
 
