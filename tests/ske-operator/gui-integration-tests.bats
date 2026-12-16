@@ -45,7 +45,7 @@ oidc_secret() {
   [[ $(printf '%s\n' "$config" | yq '.kind') == "SKEIntegration" ]]
   [[ $(printf '%s\n' "$config" | yq '.metadata.name') == "gui-integration" ]]
   [[ $(printf '%s\n' "$config" | yq '.spec.type') == "gui" ]]
-  [[ $(printf '%s\n' "$config" | yq '.spec.version') == "v1.0.0" ]]
+  [[ $(printf '%s\n' "$config" | yq '.spec.version') == "$(yq '.guiIntegration.version' "$REPO_ROOT/ske-operator/values.yaml")" ]]
   [[ $(printf '%s\n' "$config" | yq '.spec.deploymentConfig.resources.limits.memory') == "1Gi" ]]
   [[ $(printf '%s\n' "$config" | yq '.spec.gui') == "null" ]]
 
