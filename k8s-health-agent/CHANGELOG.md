@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.45.0](https://github.com/syntasso/helm-charts/compare/k8s-health-agent-0.44.0...k8s-health-agent-v0.45.0) (2026-12-17)
+
+
+### Features
+
+* **k8s-health-agent:** update appVersion (autorelease) ([bf703ad](https://github.com/syntasso/helm-charts/commit/bf703ad50ae18f3d2ce6c847f7b4c59034371779))
+
 ## [0.44.0](https://github.com/syntasso/helm-charts/compare/k8s-health-agent-0.43.0...k8s-health-agent-v0.44.0) (2026-12-07)
 
 
