@@ -558,9 +558,9 @@ entries:
   kratix:
     - apiVersion: v2
       appVersion: 1.16.0
-      created: "2026-12-18T14:49:49.687177326Z"
+      created: "2026-12-18T16:37:26.783858608Z"
       description: A Helm chart for installing Kratix (https://kratix.io)
-      digest: c60e2f714f3f0e23421adbae3197c6837e796b57bb8efca468a5a6df8b089489
+      digest: 87d504920d8fe9ccb418fb22f1fe35671f3b610ef6a963b692538d7d6d6a962c
       name: kratix
       type: application
       urls:
