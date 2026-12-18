@@ -72,6 +72,12 @@ rules:
   - apiGroups:
       - ""
     resources:
+      - namespaces
+    verbs:
+      - get
+  - apiGroups:
+      - ""
+    resources:
       - pods
     verbs:
       - delete
@@ -302,7 +308,7 @@ subjects:
 ---
 apiVersion: v1
 data:
-  PIPELINE_ADAPTER_IMG: syntasso-community.docker.reo.dev/syntasso/kratix-platform@sha256:b26cb3e6b11c57eea3b251e0e138042cae76b1ea5a45ed312c2671c72cad6a95
+  PIPELINE_ADAPTER_IMG: syntasso-community.docker.reo.dev/syntasso/kratix-platform@sha256:e5eb72e40a4b8890634e7b0ece879fc8eee898aa7e25d7016d03a33404fa630a
 kind: ConfigMap
 metadata:
   labels:
