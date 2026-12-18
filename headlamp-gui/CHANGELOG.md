@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.40.0](https://github.com/syntasso/helm-charts/compare/headlamp-gui-0.39.0...headlamp-gui-v0.40.0) (2026-12-18)
+
+
+### Features
+
+* **headlamp-gui:** update appVersion (autorelease) ([99290f2](https://github.com/syntasso/helm-charts/commit/99290f23b500b3fadc0c1b90becd822bb1657a50))
+
 ## [0.39.0](https://github.com/syntasso/helm-charts/compare/headlamp-gui-v0.38.0...headlamp-gui-v0.39.0) (2026-12-15)
 
 
