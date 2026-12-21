@@ -174,8 +174,9 @@ skeDeployment:
   # Set it to a namespace only platform admins can use, so platform users cannot reach
   # resource workflows or the permissions they run with. The namespace must already exist;
   # SKE does not create it. Set it to "" to keep running each resource workflow in its
-  # request's namespace, which SKE reports as a warning. A Promise can still choose its own
-  # namespace. See https://docs.kratix.io/ske/operations/security
+  # request's namespace, which SKE reports as a warning. A namespace needs SKE v0.70.0-rc2 or
+  # later. A Promise can still choose its own namespace.
+  # See https://docs.kratix.io/ske/operations/security
   # workflows:
   #   resourcePipelineNamespace: kratix-workflows
   # Opt in to preview features on the deployed SKE platform. Each entry is passed
