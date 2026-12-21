@@ -459,7 +459,7 @@ guiIntegration:
   # which writes a view and an edit ClusterRole per Promise; the GUI lists requests through them.
   enabled: false
   # The version of the SKE GUI to deploy
-  version: "v1.1.0"
+  version: "v1.2.0"
   deploymentConfig:
     # The GUI keeps every Promise, request and RBAC object in memory: allow about 2Gi for 30,000 requests
     resources:
