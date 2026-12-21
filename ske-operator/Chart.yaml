@@ -2,8 +2,8 @@ apiVersion: v2
 name: ske-operator
 description: A Helm Chart for deploying the SKE-Operator
 type: application
-version: 0.151.0 # the helm chart version
-appVersion: "v0.40.0" # the ske operator version
+version: 0.152.0 # the helm chart version
+appVersion: "v0.40.1" # the ske operator version
 dependencies:
   - name: ske-operator-crds
-    version: 0.148.1
+    version: 0.152.0
