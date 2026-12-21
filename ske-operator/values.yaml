@@ -183,7 +183,7 @@ skeDeployment:
   # SKE release needs no chart change; the Kratix CRD is what validates the names.
   # Every flag here is a PREVIEW feature: not production ready, off unless set, and
   # subject to change or removal in any release. Flags also require an SKE version
-  # that supports them — the operator webhook rejects the combination otherwise.
+  # that supports them; check the SKE release notes before setting one.
   featureFlags: {}
   # featureFlags:
   #   # Gates the DryRun controller and the dryruns CRD. Setting this to false again
