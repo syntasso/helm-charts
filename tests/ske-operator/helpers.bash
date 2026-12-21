@@ -9,10 +9,12 @@ setup_file() {
   command -v yq >/dev/null || { echo "yq not found"; exit 1; }
 }
 
-# Runs helm template for the ske-operator chart.
+# Runs helm template for the ske-operator chart. The chart refuses to render until a
+# resource pipeline namespace is chosen, so this chooses "" unless the caller sets one.
 # Usage: run helm_ske_operator [--set key=value ...]
 helm_ske_operator() {
-  helm template test "$REPO_ROOT/ske-operator" "$@"
+  helm template test "$REPO_ROOT/ske-operator" \
+    --set-string 'skeDeployment.workflows.resourcePipelineNamespace=' "$@"
 }
 
 # Extracts the ske-operator ConfigMap config as YAML from helm output.

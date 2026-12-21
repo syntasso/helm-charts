@@ -11,6 +11,8 @@ skeDeployment:
   enabled: true
   # The version to deploy
   version: "latest"
+  workflows:
+    resourcePipelineNamespace: ""
   tlsConfig:
     certManager:
       disabled: true

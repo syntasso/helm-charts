@@ -77,7 +77,8 @@ cr_from_configmap() {
 }
 
 @test "ske-operator: default values keep the operator container limits" {
-  run helm template test "$REPO_ROOT/ske-operator"
+  run helm template test "$REPO_ROOT/ske-operator" \
+    --set-string 'skeDeployment.workflows.resourcePipelineNamespace='
   local container=$(echo "$output" | yq 'select(.kind == "Deployment" and .metadata.name == "ske-operator-controller-manager") | .spec.template.spec.containers[0]')
   [[ $(echo "$container" | yq '.resources.limits.cpu') == "100m" ]]
   [[ $(echo "$container" | yq '.resources.limits.memory') == "256Mi" ]]
@@ -85,6 +86,7 @@ cr_from_configmap() {
 
 @test "ske-operator: limits set to null removes limits from the operator container" {
   run helm template test "$REPO_ROOT/ske-operator" \
+    --set-string 'skeDeployment.workflows.resourcePipelineNamespace=' \
     --set skeOperator.resources.limits=null
   local container=$(echo "$output" | yq 'select(.kind == "Deployment" and .metadata.name == "ske-operator-controller-manager") | .spec.template.spec.containers[0]')
   [[ $(echo "$container" | yq '.resources.limits') == "null" ]]
@@ -93,6 +95,7 @@ cr_from_configmap() {
 
 @test "ske-operator: null cpu limit renders the Kratix CR without a cpu limit" {
   run helm template test "$REPO_ROOT/ske-operator" \
+    --set-string 'skeDeployment.workflows.resourcePipelineNamespace=' \
     --set skeDeployment.deploymentConfig.resources.limits.cpu=null
   local cr=$(cr_from_configmap "$output" ske-deployment-config ske-deployment)
   [[ $(echo "$cr" | yq '.spec.deploymentConfig.resources.limits.cpu') == "null" ]]
@@ -102,6 +105,7 @@ cr_from_configmap() {
 
 @test "ske-operator: null limits and requests render an empty resources block in the Kratix CR" {
   run helm template test "$REPO_ROOT/ske-operator" \
+    --set-string 'skeDeployment.workflows.resourcePipelineNamespace=' \
     --set skeDeployment.deploymentConfig.resources.limits=null \
     --set skeDeployment.deploymentConfig.resources.requests=null
   local cr=$(cr_from_configmap "$output" ske-deployment-config ske-deployment)
@@ -110,6 +114,7 @@ cr_from_configmap() {
 
 @test "ske-operator: null limits and requests render an empty resources block for the platform manager" {
   run helm template test "$REPO_ROOT/ske-operator" \
+    --set-string 'skeDeployment.workflows.resourcePipelineNamespace=' \
     --set skeDeployment.platformManagerDeploymentConfig.resources.limits=null \
     --set skeDeployment.platformManagerDeploymentConfig.resources.requests=null
   local cr=$(cr_from_configmap "$output" ske-deployment-config ske-deployment)
@@ -118,6 +123,7 @@ cr_from_configmap() {
 
 @test "ske-operator: null limits and requests render an empty resources block for an integration" {
   run helm template test "$REPO_ROOT/ske-operator" \
+    --set-string 'skeDeployment.workflows.resourcePipelineNamespace=' \
     --set portalIntegration.enabled=true \
     --set portalIntegration.deploymentConfig.resources.limits=null \
     --set portalIntegration.deploymentConfig.resources.requests=null
@@ -127,6 +133,7 @@ cr_from_configmap() {
 
 @test "ske-operator: post-install jobs use skeDeployment.deployJob.resources" {
   run helm template test "$REPO_ROOT/ske-operator" \
+    --set-string 'skeDeployment.workflows.resourcePipelineNamespace=' \
     --set portalIntegration.enabled=true \
     --set skeDeployment.deployJob.resources.limits.cpu=null
   for job in deploy-ske-deployment deploy-portal-integration; do
