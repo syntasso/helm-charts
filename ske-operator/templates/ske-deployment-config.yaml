@@ -1,5 +1,9 @@
 {{- if .Values.skeDeployment.enabled }}
 {{- with .Values.skeDeployment }}
+{{- /* Checks for the key, not its value: "" is a valid choice, which Helm's required would reject. */}}
+{{- if not (hasKey (default dict .workflows) "resourcePipelineNamespace") }}
+{{- fail "skeDeployment.workflows.resourcePipelineNamespace must be set: the namespace SKE runs resource workflows in (it must already exist), or \"\" to run them in each request's namespace. See https://docs.kratix.io/ske/operations/security" }}
+{{- end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -22,6 +26,8 @@ data:
       featureFlags:
 {{- toYaml . | nindent 8 }}
 {{- end }}
+      workflows:
+        resourcePipelineNamespace: {{ .workflows.resourcePipelineNamespace | quote }}
 {{- with .webhookConfig }}
       webhookConfig:
 {{- toYaml . | nindent 8 }}
