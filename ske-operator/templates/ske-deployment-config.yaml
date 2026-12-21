@@ -1,7 +1,8 @@
 {{- if .Values.skeDeployment.enabled }}
 {{- with .Values.skeDeployment }}
-{{- /* Checks for the key, not its value: "" is a valid choice, which Helm's required would reject. */}}
-{{- if not (hasKey (default dict .workflows) "resourcePipelineNamespace") }}
+{{- /* Checks the type, not truthiness: "" is a valid choice, which Helm's required would reject,
+       while a missing key, null or a non-string is no choice at all. */}}
+{{- if not (kindIs "string" (dig "resourcePipelineNamespace" nil (default dict .workflows))) }}
 {{- fail "skeDeployment.workflows.resourcePipelineNamespace must be set: the namespace SKE runs resource workflows in (it must already exist), or \"\" to run them in each request's namespace. See https://docs.kratix.io/ske/operations/security" }}
 {{- end }}
 apiVersion: v1

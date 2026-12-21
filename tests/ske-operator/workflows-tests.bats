@@ -44,3 +44,27 @@ load helpers
 
   [[ $(printf '%s\n' "$deployment_config" | yq '.spec.workflows.resourcePipelineNamespace') == "kratix-workflows" ]]
 }
+
+@test "workflows: rendering fails when resourcePipelineNamespace is null" {
+  run helm template test "$REPO_ROOT/ske-operator" \
+    --set 'skeDeployment.workflows.resourcePipelineNamespace=null'
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"skeDeployment.workflows.resourcePipelineNamespace"* ]]
+}
+
+@test "workflows: rendering fails when resourcePipelineNamespace is left blank in a values file" {
+  local values
+  values="$(mktemp)"
+  printf 'skeDeployment:\n  workflows:\n    resourcePipelineNamespace:\n' > "$values"
+
+  run helm template test "$REPO_ROOT/ske-operator" -f "$values"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"skeDeployment.workflows.resourcePipelineNamespace"* ]]
+}
+
+@test "workflows: rendering fails when resourcePipelineNamespace is not a string" {
+  run helm template test "$REPO_ROOT/ske-operator" \
+    --set 'skeDeployment.workflows.resourcePipelineNamespace=true'
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"skeDeployment.workflows.resourcePipelineNamespace"* ]]
+}
