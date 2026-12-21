@@ -357,17 +357,9 @@ jobs:
           fi
 
           echo "Looking for update script in ${update_script}..."
-          if [ -f "${update_script}" ]; then
-            "${update_script}"
-          else
+          if [ ! -f "${update_script}" ]; then
             echo "No update script found for ${update_script}"
             exit 1
-          fi
-
-          git add .
-          if git diff --cached --quiet; then
-            echo "::notice::${CHART_NAME} already has this version; nothing to commit"
-            exit 0
           fi
 
           message="feat(${CHART_NAME}): update appVersion"
@@ -384,8 +376,25 @@ jobs:
             message=$(echo "${message} (autorelease)")
           fi
 
-          git commit -m "${message}"
-          git push origin main
+          # Another release can push to main while this one runs. The update scripts read the latest
+          # release from GitHub, so start again from the new main and re-run the script.
+          for attempt in 1 2 3 4 5; do
+            "${update_script}"
+            git add .
+            if git diff --cached --quiet; then
+              echo "::notice::${CHART_NAME} already has this version; nothing to commit"
+              exit 0
+            fi
+            git commit -m "${message}"
+            if git push origin main; then
+              exit 0
+            fi
+            echo "::warning::main moved before the push (attempt ${attempt}); updating again on the new main"
+            git fetch origin main
+            git reset --hard origin/main
+          done
+          echo "::error::could not push the ${CHART_NAME} update after 5 attempts"
+          exit 1
 
       - name: Merge Release PR
         if: ${{ !inputs.update_chart_app }}
