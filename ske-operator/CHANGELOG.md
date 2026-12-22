@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.156.0](https://github.com/syntasso/helm-charts/compare/ske-operator-0.155.0...ske-operator-v0.156.0) (2026-12-22)
+
+
+### Features
+
+* **ske-operator:** update ske-portal-controller version (autorelease) ([749d394](https://github.com/syntasso/helm-charts/commit/749d3945e30407fefffdb637c66121111f76b8b6))
+
 ## [0.155.0](https://github.com/syntasso/helm-charts/compare/ske-operator-0.154.0...ske-operator-v0.155.0) (2026-12-21)
 
 
