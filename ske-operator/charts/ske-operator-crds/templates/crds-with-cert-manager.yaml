@@ -6462,6 +6462,20 @@ spec:
                       minimum: 1
                       type: integer
                   type: object
+                workflows:
+                  description: Workflows configures where Kratix runs workflows.
+                  properties:
+                    resourcePipelineNamespace:
+                      description: |-
+                        ResourcePipelineNamespace is the namespace Kratix runs resource workflows in, unless a
+                        Promise sets its own. "" runs them in each request's namespace. The namespace must exist.
+                      maxLength: 63
+                      pattern: ^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                      type: string
+                      x-kubernetes-validations:
+                        - message: resourcePipelineNamespace cannot start with kube-
+                          rule: '!self.startsWith(''kube-'')'
+                  type: object
               type: object
             status:
               description: KratixStatus defines the observed state of Kratix
