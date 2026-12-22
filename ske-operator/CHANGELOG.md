@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.157.0](https://github.com/syntasso/helm-charts/compare/ske-operator-0.156.0...ske-operator-v0.157.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ske-operator:** installs and upgrades with skeDeployment.enabled fail until skeDeployment.workflows.resourcePipelineNamespace is set, to a namespace that already exists or to "".
+
+### Features
+
+* **ske-operator:** require a resource pipeline namespace choice ([#390](https://github.com/syntasso/helm-charts/issues/390)) ([ea6ecd4](https://github.com/syntasso/helm-charts/commit/ea6ecd40356a84c967f8f0cb0b488012ace0be4e))
+* **ske-operator:** update appVersion (autorelease) ([07b994e](https://github.com/syntasso/helm-charts/commit/07b994e856c4e297817d054e29740cc42948ba7c))
+
 ## [0.156.0](https://github.com/syntasso/helm-charts/compare/ske-operator-0.155.0...ske-operator-v0.156.0) (2026-12-22)
 
 
