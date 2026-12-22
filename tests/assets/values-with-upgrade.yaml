@@ -8,6 +8,8 @@ skeLicense: "set via cli arg"
 skeDeployment:
   enabled: true
   version: "v0.17.0"
+  workflows:
+    resourcePipelineNamespace: ""
   tlsConfig:
     certManager:
       disabled: false
