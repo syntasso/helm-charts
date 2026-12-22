@@ -484,10 +484,39 @@ spec:
                 - message: promiseRef is immutable
                   rule: self == oldSelf
               resource:
-                description: Resource is the spec to dry-run, in the shape expected
-                  by the Promise's resource API.
+                description: Resource is the proposed Resource Request, including
+                  its spec and optional metadata.
+                properties:
+                  metadata:
+                    additionalProperties:
+                      additionalProperties:
+                        nullable: true
+                        type: string
+                      nullable: true
+                      type: object
+                    description: Metadata accepts only labels and annotations. Proposed
+                      values override matching live values and cannot be changed after
+                      creation.
+                    maxProperties: 2
+                    type: object
+                    x-kubernetes-validations:
+                    - message: only labels and annotations are allowed
+                      rule: self.all(k, k in ['labels', 'annotations'])
+                    - message: labels and annotations must be maps of strings
+                      rule: self.all(k, type(self[k]) == map && self[k].all(key, type(self[k][key])
+                        == string))
+                  spec:
+                    description: Spec is the complete proposed spec in the shape expected
+                      by the Promise's resource API.
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+                required:
+                - spec
                 type: object
-                x-kubernetes-preserve-unknown-fields: true
+                x-kubernetes-validations:
+                - message: resource.metadata is immutable; create a new DryRun
+                  rule: has(self.metadata) == has(oldSelf.metadata) && (!has(self.metadata)
+                    || self.metadata == oldSelf.metadata)
               resourceRequestRef:
                 description: |-
                   ResourceRequestRef identifies the live ResourceRequest to diff against.
@@ -615,6 +644,8 @@ spec:
                   for this DryRun.
                 type: string
             type: object
+        required:
+        - spec
         type: object
     served: true
     storage: true
