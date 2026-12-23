@@ -551,3 +551,27 @@ jobs:
           else
             echo "No new package created, skipping upload"
           fi
+
+      # Some components' release notes link to the chart that ships them, so the release docs in
+      # enterprise-kratix wait for the chart release. Publish starts them before the chart is
+      # out, so start them again now that it is. Without this, a release made after the last
+      # weekday schedule waits until the next morning for its notes. Leaving the component out
+      # checks every component, and only those whose latest release has no notes get a job.
+      # The chart is published by now, so a problem here must not fail the job.
+      - name: Get a release bot token to start the release docs
+        id: docs-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_APP_PRIVATE_KEY }}
+          owner: syntasso
+          repositories: enterprise-kratix
+
+      - name: Start the release docs
+        if: steps.docs-token.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.docs-token.outputs.token }}
+        run: |
+          gh workflow run release-docs.yaml --repo syntasso/enterprise-kratix --ref main \
+            || echo "::warning::Could not start the release docs. The release docs schedule will pick the release up."
